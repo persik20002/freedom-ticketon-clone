@@ -1,0 +1,25 @@
+<%- include('partials/head') %>
+<section class="container verify-page">
+  <div class="status-card <%= valid ? 'verify-valid' : 'verify-invalid' %>">
+    <div class="verify-icon <%= valid ? 'valid' : 'invalid' %>">
+      <% if (valid) { %>
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="9"/><path d="M8 12.5l2.5 2.5L16 9.5"/></svg>
+      <% } else { %>
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="9"/><path d="M9 9l6 6M15 9l-6 6"/></svg>
+      <% } %>
+    </div>
+    <h1><%= valid ? t('ticket.verified') : t('ticket.invalid') %></h1>
+    <p><%= valid ? t('ticket.verifiedText') : t('ticket.invalidText') %></p>
+    <% if (valid) { %>
+      <dl class="verify-details">
+        <div><dt><%= t('ticket.event') %></dt><dd><%= ticket.title %></dd></div>
+        <div><dt><%= t('ticket.date') %></dt><dd><%= formatDate(ticket.starts_at) %></dd></div>
+        <div><dt><%= t('ticket.venue') %></dt><dd><%= ticket.venue_name %>, <%= ticket.hall_name %></dd></div>
+        <div><dt><%= t('ticket.seat') %></dt><dd><%= t('ticket.row') %> <%= seat.row_label %> / <%= t('ticket.seatNumber') %> <%= seat.seat_number %></dd></div>
+        <div><dt><%= t('ticket.order') %></dt><dd><%= orderCode.slice(0, 12) %>&hellip;</dd></div>
+      </dl>
+    <% } %>
+    <a class="btn btn-primary" href="<%= url('/') %>"><%= t('ticket.backHome') %></a>
+  </div>
+</section>
+<%- include('partials/footer') %>

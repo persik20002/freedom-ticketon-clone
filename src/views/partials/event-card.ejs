@@ -1,0 +1,15 @@
+<a class="event-card" href="<%= url('/events/' + ev.slug) %>">
+  <div class="event-poster">
+    <img src="<%= ev.poster_path %>" alt="<%= ev['title_' + locale] || ev.title_ru %>" loading="lazy">
+    <% if (ev.featured) { %><span class="event-flag"><%= t('home.featured') %></span><% } %>
+  </div>
+  <div class="event-body">
+    <div class="event-date"><%= formatDate(ev.starts_at) %></div>
+    <h3 class="event-title"><%= ev['title_' + locale] || ev.title_ru %></h3>
+    <p class="event-meta"><%= ev.venue_name %> · <%= ev.city_name %></p>
+    <div class="event-foot">
+      <span class="event-price"><%= t('home.from') %> <%= formatPrice(ev.min_price || 0) %></span>
+      <span class="event-age"><%= ev.age_rating %></span>
+    </div>
+  </div>
+</a>

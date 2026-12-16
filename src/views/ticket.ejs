@@ -1,0 +1,46 @@
+<%- include('partials/head') %>
+<section class="container ticket-page">
+  <% if (notConfirmed) { %>
+    <div class="status-card">
+      <h1><%= t('ticket.notConfirmed') %></h1>
+      <p><%= t('ticket.notConfirmedText') %></p>
+      <p><%= t('payment.orderCode') %>: <strong><%= order.public_token %></strong></p>
+      <a class="btn btn-primary" href="<%= url('/payment/' + order.public_token) %>"><%= t('ticket.goToPayment') %></a>
+    </div>
+  <% } else { %>
+    <div class="ticket-head">
+      <h1><%= t('ticket.eTicket') %></h1>
+      <p class="muted"><%= t('ticket.order') %>: <strong><%= order.public_token %></strong> · <%= t('ticket.ticketCount') %>: <%= tickets.length %></p>
+      <button type="button" class="btn btn-outline no-print" id="print-ticket"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M7 9V4h10v5"/><rect x="4" y="9" width="16" height="8" rx="2"/><path d="M7 14h10v6H7z"/></svg> <%= t('ticket.print') %></button>
+    </div>
+    <div class="ticket-list">
+      <% tickets.forEach(function(ticket){ %>
+      <article class="eticket">
+        <div class="eticket-main">
+          <div class="eticket-brand">
+            <img class="logo-img" src="/img/freedom-ticketon.webp" alt="Freedom Ticketon">
+            <span class="eticket-badge"><%= t('ticket.valid') %></span>
+          </div>
+          <h2><%= event.title %></h2>
+          <div class="eticket-grid">
+            <div><span><%= t('ticket.date') %></span><strong><%= formatDate(event.starts_at) %></strong></div>
+            <div><span><%= t('ticket.venue') %></span><strong><%= event.venue_name %>, <%= event.hall_name %></strong><small><%= event.venue_address %> · <%= event.city_name %></small></div>
+            <div><span><%= t('ticket.row') %> / <%= t('ticket.seatNumber') %></span><strong><%= t('ticket.row') %> <%= ticket.seat ? ticket.seat.row_index : '' %>, <%= t('ticket.seatNumber') %> <%= ticket.seat ? ticket.seat.seat_number : '' %></strong></div>
+            <div><span><%= t('ticket.category') %></span><strong><%= ticket.seat ? (catNames[ticket.seat.category_code] || ticket.seat.category_code) : '' %></strong></div>
+            <div><span><%= t('ticket.buyer') %></span><strong><%= order.buyer_name %></strong></div>
+            <div><span><%= t('ticket.order') %></span><strong><%= order.public_token.slice(0, 12) %>&hellip;</strong></div>
+          </div>
+          <p class="eticket-note"><%= t('ticket.qrNote') %></p>
+        </div>
+        <div class="eticket-qr">
+          <img src="<%= ticket.qr %>" alt="QR">
+          <span><%= t('ticket.showQr') %></span>
+          <small><%= t('ticket.scanNote') %></small>
+        </div>
+      </article>
+      <% }); %>
+    </div>
+    <p class="muted ticket-print-hint"><%= t('ticket.printHint') %></p>
+  <% } %>
+</section>
+<%- include('partials/footer') %>

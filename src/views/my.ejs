@@ -1,0 +1,14 @@
+<%- include('partials/head') %>
+<section class="container narrow-page">
+  <h1><%= t('my.title') %></h1>
+  <p class="muted"><%= t('my.text') %></p>
+  <% if (error) { %><div class="alert alert-error"><%= error %></div><% } %>
+  <form method="post" action="<%= url('/my') %>" class="form-card">
+    <div class="form-row">
+      <label for="code"><%= t('my.codeLabel') %></label>
+      <input id="code" name="code" type="text" required placeholder="<%= t('my.codePlaceholder') %>" autocomplete="off">
+    </div>
+    <button type="submit" class="btn btn-primary"><%= t('my.find') %></button>
+  </form>
+</section>
+<%- include('partials/footer') %>

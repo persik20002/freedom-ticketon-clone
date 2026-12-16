@@ -1,0 +1,381 @@
+'use strict';
+const { DEFAULT_SETTINGS, openDb, setSetting } = require('./db');
+const { ensureAdminPassword } = require('./auth');
+const config = require('./config');
+
+const CITIES = [
+  ['almaty', 'Алматы', 'Алматы', 'Almaty'],
+  ['astana', 'Астана', 'Астана', 'Astana'],
+  ['shymkent', 'Шымкент', 'Шымкент', 'Shymkent'],
+  ['karaganda', 'Караганда', 'Қарағанды', 'Karaganda'],
+  ['aktobe', 'Актобе', 'Ақтөбе', 'Aktobe'],
+  ['taraz', 'Тараз', 'Тараз', 'Taraz'],
+  ['pavlodar', 'Павлодар', 'Павлодар', 'Pavlodar'],
+  ['oskemen', 'Усть-Каменогорск', 'Өскемен', 'Ust-Kamenogorsk'],
+  ['semey', 'Семей', 'Семей', 'Semey'],
+  ['atyrau', 'Атырау', 'Атырау', 'Atyrau'],
+  ['kyzylorda', 'Кызылорда', 'Қызылорда', 'Kyzylorda'],
+  ['aktau', 'Актау', 'Ақтау', 'Aktau'],
+  ['kostanay', 'Костанай', 'Қостанай', 'Kostanay'],
+  ['petropavlovsk', 'Петропавловск', 'Петропавл', 'Petropavlovsk'],
+  ['uralsk', 'Уральск', 'Орал', 'Uralsk'],
+  ['turkistan', 'Туркестан', 'Түркістан', 'Turkestan'],
+  ['temirtau', 'Темиртау', 'Теміртау', 'Temirtau'],
+  ['kokshetau', 'Кокшетау', 'Көкшетау', 'Kokshetau'],
+  ['zhanaozen', 'Жанаозен', 'Жаңаөзен', 'Zhanaozen'],
+  ['ekibastuz', 'Экибастуз', 'Екібастұз', 'Ekibastuz'],
+  ['rudny', 'Рудный', 'Рудный', 'Rudny'],
+  ['balkhash', 'Балхаш', 'Балқаш', 'Balkhash'],
+  ['taldykorgan', 'Талдыкорган', 'Талдықорған', 'Taldykorgan'],
+];
+
+const CATEGORY_NAMES = {
+  parter: { ru: 'Партер', kk: 'Партер', en: 'Stalls' },
+  balcony: { ru: 'Балкон', kk: 'Балкон', en: 'Balcony' },
+  gallery: { ru: 'Галерея', kk: 'Галерея', en: 'Gallery' },
+};
+
+// rows: [count, seatsPerRow, categoryCode]
+const VENUES = [
+  ['almaty', 'Дворец Республики', 'пр. Достык, 56', 'Большой зал', { parter: 25000, balcony: 18000, gallery: 12000 }, [[4, 16, 'parter'], [4, 16, 'balcony'], [4, 16, 'gallery']]],
+  ['almaty', 'Театр им. М. Лермонтова', 'ул. Толе би, 109', 'Основная сцена', { parter: 15000, balcony: 10000, gallery: 7000 }, [[4, 14, 'parter'], [3, 14, 'balcony'], [3, 14, 'gallery']]],
+  ['almaty', 'Almaty Theatre', 'пр. Аль-Фараби, 77/8', 'Большой зал', { parter: 30000, balcony: 20000, gallery: 12000 }, [[3, 14, 'parter'], [3, 14, 'balcony'], [4, 14, 'gallery']]],
+  ['almaty', 'Алматы Арена', 'Нуркент микрорайон, 7', 'Арена', { parter: 25000, balcony: 15000, gallery: 8000 }, [[3, 18, 'parter'], [3, 18, 'balcony'], [4, 18, 'gallery']]],
+  ['almaty', 'ТЮЗ им. Г. Мусрепова', 'ул. Шаляпина, 15', 'Большая сцена', { parter: 9000, balcony: 6000 }, [[4, 12, 'parter'], [4, 12, 'balcony']]],
+  ['astana', 'Конгресс-холл', 'ул. Достык, 5', 'Большой зал', { parter: 22000, balcony: 15000, gallery: 9000 }, [[4, 16, 'parter'], [4, 16, 'balcony'], [4, 16, 'gallery']]],
+  ['astana', 'Театр им. М. Горького', 'ул. Ж. Омарова, 5', 'Основная сцена', { parter: 12000, balcony: 8000, gallery: 5000 }, [[4, 14, 'parter'], [3, 14, 'balcony'], [3, 14, 'gallery']]],
+  ['astana', 'Барыс Арена', 'пр. Туран, 57', 'Арена', { parter: 20000, balcony: 12000, gallery: 7000 }, [[3, 18, 'parter'], [3, 18, 'balcony'], [4, 18, 'gallery']]],
+  ['shymkent', 'Театр им. С. Сейфуллина', 'пл. Аль-Фараби, 1', 'Основная сцена', { parter: 12000, balcony: 8000 }, [[4, 12, 'parter'], [4, 12, 'balcony']]],
+  ['shymkent', 'Концертный зал «Шымкент»', 'пр. Тауке хана, 24', 'Зал', { parter: 10000, balcony: 6000 }, [[4, 14, 'parter'], [4, 14, 'balcony']]],
+  ['karaganda', 'Театр им. К. Станиславского', 'пр. Бухар-жырау, 32', 'Основная сцена', { parter: 7000, balcony: 4500 }, [[4, 12, 'parter'], [4, 12, 'balcony']]],
+  ['aktobe', 'Театр драмы им. Т. Ахтанова', 'ул. Братьев Жубановых, 231', 'Основная сцена', { parter: 7000, balcony: 4500 }, [[4, 12, 'parter'], [4, 12, 'balcony']]],
+  ['atyrau', 'Театр им. М. Махатаева', 'ул. Азаттык, 16', 'Основная сцена', { parter: 7000, balcony: 4500 }, [[4, 12, 'parter'], [4, 12, 'balcony']]],
+  ['kyzylorda', 'Дворец культуры им. А. Токмаганбетова', 'ул. Желтоксан, 1', 'Большой зал', { parter: 6000, balcony: 3500 }, [[4, 12, 'parter'], [4, 12, 'balcony']]],
+  ['taraz', 'Дворец культуры «Салтанат»', 'ул. Толе би, 77', 'Большой зал', { parter: 6000, balcony: 3500 }, [[4, 12, 'parter'], [4, 12, 'balcony']]],
+  ['pavlodar', 'Театр им. А. П. Чехова', 'ул. Ломова, 140', 'Основная сцена', { parter: 6000, balcony: 3500 }, [[4, 12, 'parter'], [4, 12, 'balcony']]],
+  ['oskemen', 'Театр им. Жамбыла', 'ул. Казахстан, 109', 'Основная сцена', { parter: 6000, balcony: 3500 }, [[4, 12, 'parter'], [4, 12, 'balcony']]],
+  ['petropavlovsk', 'Театр им. Н. Погодина', 'ул. Конституции, 1', 'Основная сцена', { parter: 6000, balcony: 3500 }, [[4, 12, 'parter'], [4, 12, 'balcony']]],
+  ['uralsk', 'Театр им. А. Островского', 'ул. Дины Нурпеисовой, 17', 'Основная сцена', { parter: 6000, balcony: 3500 }, [[4, 12, 'parter'], [4, 12, 'balcony']]],
+  ['temirtau', 'ДК «Металлург»', 'пр. Металлургов, 25', 'Большой зал', { parter: 5000, balcony: 3000 }, [[4, 12, 'parter'], [4, 12, 'balcony']]],
+  ['kokshetau', 'Бурабай Арена', 'ул. Абылай хана, 1', 'Арена', { parter: 4000, balcony: 2000 }, [[3, 16, 'parter'], [3, 16, 'balcony']]],
+  ['zhanaozen', 'ДК «Мунайшы»', 'мкр. Шанырак, 1', 'Большой зал', { parter: 5000, balcony: 3000 }, [[4, 12, 'parter'], [4, 12, 'balcony']]],
+];
+
+const EVENTS = [
+  {
+    slug: 'romeo-i-dzhuletta-premiera-almaty', category: 'theatre', city: 'almaty', venue: 'ТЮЗ им. Г. Мусрепова',
+    title_ru: 'Ромео и Джульетта. Премьера!', title_kk: 'Ромео мен Джульетта. Премьера!', title_en: 'Romeo and Juliet. Premiere!',
+    desc_ru: 'Легендарная трагедия Шекспира в современной постановке Театра юного зрителя им. Г. Мусрепова. История любви, которая сильнее вражды и времени.',
+    desc_kk: 'Шекспирдің мәңгілік трагедиясы Г. Мүсрепов атындағы Жастар театрының заманауи қойылымында.',
+    desc_en: 'Shakespeare’s timeless tragedy in a modern production by the G. Musrepov Youth Theatre.',
+    starts: '2026-12-19T18:30:00+05:00', poster: '/img/posters/romeo.jpg', age: '18+', duration: '2 ч 30 мин', featured: 1,
+    prices: { parter: 9000, balcony: 6000 },
+  },
+  {
+    slug: 'balet-shchelkunchik-shymkent', category: 'theatre', city: 'shymkent', venue: 'Театр им. С. Сейфуллина',
+    title_ru: 'Балет «Щелкунчик»', title_kk: '«Щелкунчик» балеті', title_en: 'The Nutcracker Ballet',
+    desc_ru: 'Новогодняя сказка в сопровождении симфонического оркестра. Классическая хореография, волшебные декорации и атмосфера настоящего праздника.',
+    desc_kk: 'Симфониялық оркестр сүйемелдеуіндегі жаңа жылдық ертегі. Классикалық хореография және сиқырлы декорациялар.',
+    desc_en: 'A New Year fairy tale with a symphony orchestra, classical choreography and magical scenery.',
+    starts: '2026-12-20T19:00:00+05:00', poster: '/img/posters/schelkunchik.jpg', age: '6+', duration: '2 ч 15 мин', featured: 1,
+    prices: { parter: 12000, balcony: 8000 },
+  },
+  {
+    slug: 'galym-kaliakbarov-stand-up-astana', category: 'standup', city: 'astana', venue: 'Конгресс-холл',
+    title_ru: 'Галым Калиакбаров: сольный stand up концерт', title_kk: 'Ғалым Қалиақбаров: жеке stand up концерті', title_en: 'Galym Kaliakbarov: Solo Stand-up Concert',
+    desc_ru: 'Сольный концерт одного из самых популярных стендап-комиков Казахстана. Новые шутки, честные истории и живой диалог с залом.',
+    desc_kk: 'Қазақстанның ең танымал стендап-комиктерінің бірінің жеке концерті. Жаңа әзілдер мен залмен тікелей диалог.',
+    desc_en: 'A solo show by one of Kazakhstan’s most popular stand-up comedians with new material and live audience interaction.',
+    starts: '2026-12-21T20:00:00+05:00', poster: '/img/posters/standup.jpg', age: '18+', duration: '1 ч 30 мин', featured: 1,
+    prices: { parter: 14000, balcony: 10000, gallery: 7000 },
+  },
+  {
+    slug: 'ledovoe-shou-chempiony-na-ldu-almaty', category: 'show', city: 'almaty', venue: 'Алматы Арена',
+    title_ru: 'Ледовое шоу «Чемпионы на льду»', title_kk: '«Чемпионы на льду» мұз шоуы', title_en: 'Ice Show “Champions on Ice”',
+    desc_ru: 'Окунитесь в мир красоты, грации и спортивных достижений вместе с командой легендарного тренера Этери Тутберидзе. В Алматы долгожданный тур ледового шоу, который обещает стать настоящим праздником для всех любителей фигурного катания.',
+    desc_kk: 'Атақты жаттықтырушы Этери Тутберидженің командасымен бірге сұлулық пен спорт жетістіктері әлеміне саяхат жасаңыз.',
+    desc_en: 'Step into a world of beauty, grace and sporting achievement with the team of legendary coach Eteri Tutberidze.',
+    starts: '2027-04-03T17:00:00+05:00', poster: '/img/posters/ice.png', age: '0+', duration: '2 ч 30 мин', featured: 1,
+    prices: { parter: 25000, balcony: 15000, gallery: 8000 },
+  },
+  {
+    slug: 'novogodnie-igrushki-iz-beloy-gliny-almaty', category: 'masterclass', city: 'almaty', venue: 'Театр им. М. Лермонтова',
+    title_ru: 'Мастер-класс «Новогодние игрушки из белой глины»', title_kk: '«Ақ балшықтан жаңа жылдық ойыншықтар» шеберлік сабағы', title_en: 'Workshop: New Year Toys from White Clay',
+    desc_ru: 'Создайте собственные новогодние игрушки из белой глины под руководством опытного мастера. Все материалы включены, готовые работы забираете с собой.',
+    desc_kk: 'Тәжірибелі шебердің жетекшілігімен ақ балшықтан өз жаңа жылдық ойыншықтарыңызды жасаңыз. Барлық материалдар кіреді.',
+    desc_en: 'Create your own New Year toys from white clay with an experienced craftsperson. All materials included.',
+    starts: '2026-12-22T10:40:00+05:00', poster: '/img/posters/clay.jpg', age: '6+', duration: '2 ч', featured: 0,
+    prices: { parter: 12000, balcony: 8000 },
+  },
+  {
+    slug: 'art-lekciya-shchelkunchik-almaty', category: 'masterclass', city: 'almaty', venue: 'Almaty Theatre',
+    title_ru: 'Арт-лекция «Щелкунчик. Больше, чем сказка»', title_kk: '«Щелкунчик. Ертегіден де көп» арт-дәрісі', title_en: 'Art Lecture: The Nutcracker — More Than a Fairy Tale',
+    desc_ru: 'История создания балета, скрытые смыслы и музыка Чайковского. Лекция для всех, кто любит искусство и хочет узнать больше о главной новогодней сказке.',
+    desc_kk: 'Балеттің жасалу тарихы, жасырын мағыналар және Чайковский музыкасы туралы дәріс.',
+    desc_en: 'The history of the ballet, hidden meanings and Tchaikovsky’s music — a lecture for everyone who loves art.',
+    starts: '2026-12-24T19:00:00+05:00', poster: '/img/posters/lecture.jpg', age: '12+', duration: '1 ч 30 мин', featured: 0,
+    prices: { parter: 12000, balcony: 8000, gallery: 6000 },
+  },
+  {
+    slug: 'jaidarman-top-final-almaty', category: 'concerts', city: 'almaty', venue: 'Дворец Республики',
+    title_ru: 'Jaidarman TOP. Финал', title_kk: 'Jaidarman TOP. Финал', title_en: 'Jaidarman TOP. Final',
+    desc_ru: 'Большой финальный концерт сезона. Любимые хиты, специальные гости и яркое шоу на главной сцене страны.',
+    desc_kk: 'Маусымның үлкен финалдық концерті. Сүйікті хиттер, арнайы қонақтар және жарқын шоу.',
+    desc_en: 'The grand season finale: favourite hits, special guests and a spectacular show on the country’s main stage.',
+    starts: '2026-12-25T20:00:00+05:00', poster: '/img/posters/jaidarman.jpeg', age: '12+', duration: '2 ч', featured: 1,
+    prices: { parter: 18000, balcony: 12000, gallery: 8000 },
+  },
+  {
+    slug: 'novy-god-i-povelitel-gadzhetov-petropavlovsk', category: 'kids', city: 'petropavlovsk', venue: 'Театр им. Н. Погодина',
+    title_ru: 'Новый год и повелитель гаджетов', title_kk: 'Жаңа жыл және гаджеттер әміршісі', title_en: 'New Year and the Lord of Gadgets',
+    desc_ru: 'Весёлая новогодняя сказка о том, как важно проводить время с близкими. Яркие костюмы, музыка и подарки для детей.',
+    desc_kk: 'Жақындарыңмен уақыт өткізудің маңыздылығы туралы көңілді жаңа жылдық ертегі.',
+    desc_en: 'A fun New Year tale about the importance of spending time with loved ones. Bright costumes, music and gifts for children.',
+    starts: '2026-12-26T14:00:00+05:00', poster: '/img/posters/gadgets.jpg', age: '0+', duration: '1 ч 10 мин', featured: 0,
+    prices: { parter: 5000, balcony: 3000 },
+  },
+  {
+    slug: 'fabrika-chudes-temirtau', category: 'kids', city: 'temirtau', venue: 'ДК «Металлург»',
+    title_ru: 'Фабрика чудес', title_kk: 'Ғажайыптар фабрикасы', title_en: 'The Wonder Factory',
+    desc_ru: 'Новогоднее представление для всей семьи с участием Деда Мороза и Снегурочки. Хороводы, конкурсы и сладкие подарки.',
+    desc_kk: 'Аяз ата мен Қарша қыздың қатысуымен бүкіл отбасына арналған жаңа жылдық көрініс.',
+    desc_en: 'A New Year show for the whole family with Father Frost and the Snow Maiden, games and sweet gifts.',
+    starts: '2026-12-27T12:00:00+05:00', poster: '/img/posters/fabrika.jpg', age: '0+', duration: '1 ч', featured: 0,
+    prices: { parter: 4000, balcony: 2500 },
+  },
+  {
+    slug: 'hk-arlan-hk-gornyak-kokshetau', category: 'sport', city: 'kokshetau', venue: 'Бурабай Арена',
+    title_ru: 'ХК Arlan & ХК Gornyak', title_kk: 'Arlan және Gornyak хоккей клубтары', title_en: 'HC Arlan vs HC Gornyak',
+    desc_ru: 'Принципиальный матч регулярного чемпионата. Поддержите любимую команду на трибунах!',
+    desc_kk: 'Тұрақты чемпионаттың маңызды матчы. Сүйікті командаңызды трибунадан қолдаңыз!',
+    desc_en: 'A key regular-season hockey game. Support your team from the stands!',
+    starts: '2026-12-28T19:00:00+05:00', poster: '/img/posters/hockey.jpg', age: '6+', duration: '2 ч 30 мин', featured: 0,
+    prices: { parter: 4000, balcony: 2000 },
+  },
+  {
+    slug: 'men-ishpegen-u-bar-ma-abai-uralsk', category: 'theatre', city: 'uralsk', venue: 'Театр им. А. Островского',
+    title_ru: 'Мен ішпеген у бар ма? (Абай)', title_kk: 'Мен ішпеген у бар ма? (Абай)', title_en: 'Men Ishpegen U Bar Ma? (Abai)',
+    desc_ru: 'Спектакль по произведениям Абая Кунанбаева. Философские размышления о жизни, любви и предназначении человека.',
+    desc_kk: 'Абай Құнанбаевтың шығармалары бойынша спектакль. Өмір, махаббат және адам тағдыры туралы философиялық ойлар.',
+    desc_en: 'A stage production based on the works of Abai Kunanbayev about life, love and human destiny.',
+    starts: '2026-12-29T18:30:00+05:00', poster: '/img/posters/abai.jpg', age: '12+', duration: '2 ч 20 мин', featured: 0,
+    prices: { parter: 6000, balcony: 3500 },
+  },
+  {
+    slug: 'bolek-koncert-zhanaozen', category: 'concerts', city: 'zhanaozen', venue: 'ДК «Мунайшы»',
+    title_ru: 'Қанат Әлжапбаров, Қайрат Әділгерей және Аманғали Сыпабековтың «БӨЛЕК КОНЦЕРТ» атты әзіл кеші',
+    title_kk: 'Қанат Әлжапбаров, Қайрат Әділгерей және Аманғали Сыпабековтың «БӨЛЕК КОНЦЕРТ» атты әзіл кеші',
+    title_en: '“Bolek Concert” Comedy Evening with Kanat Alzhapbarov, Kairat Adilgerey and Amangali Sypabekov',
+    desc_ru: 'Вечер юмора с участием любимых казахстанских артистов. Хорошее настроение гарантировано.',
+    desc_kk: 'Сүйікті қазақстандық әртістердің қатысуымен әзіл-оспақ кеші. Көтеріңкі көңіл-күй кепілді.',
+    desc_en: 'An evening of humour with favourite Kazakhstani performers. A great mood guaranteed.',
+    starts: '2026-12-30T19:00:00+05:00', poster: '/img/posters/bolek.jpg', age: '16+', duration: '2 ч', featured: 0,
+    prices: { parter: 5000, balcony: 3000 },
+  },
+  {
+    slug: 'novogodniy-gala-koncert-astana', category: 'concerts', city: 'astana', venue: 'Конгресс-холл',
+    title_ru: 'Новогодний гала-концерт', title_kk: 'Жаңа жылдық гала-концерт', title_en: 'New Year Gala Concert',
+    desc_ru: 'Звёзды казахстанской эстрады и симфонический оркестр. Главный новогодний концерт столицы.',
+    desc_kk: 'Қазақстан эстрадасының жұлдыздары мен симфониялық оркестр. Елорданың басты жаңа жылдық концерті.',
+    desc_en: 'Stars of Kazakhstani pop music and a symphony orchestra. The capital’s main New Year concert.',
+    starts: '2026-12-31T20:00:00+05:00', poster: '/img/posters/jaidarman.jpeg', age: '6+', duration: '2 ч 30 мин', featured: 1,
+    prices: { parter: 20000, balcony: 14000, gallery: 9000 },
+  },
+  {
+    slug: 'stand-up-vecher-karaganda', category: 'standup', city: 'karaganda', venue: 'Театр им. К. Станиславского',
+    title_ru: 'Стендап-вечер', title_kk: 'Стендап-кеш', title_en: 'Stand-up Evening',
+    desc_ru: 'Лучшие комики региона и специальные гости. Живой юмор, импровизация и отличное настроение.',
+    desc_kk: 'Аймақтың үздік комиктері мен арнайы қонақтар. Тірі әзіл және импровизация.',
+    desc_en: 'The region’s best comedians and special guests. Live humour, improvisation and a great mood.',
+    starts: '2027-01-10T19:30:00+05:00', poster: '/img/posters/standup.jpg', age: '18+', duration: '1 ч 30 мин', featured: 0,
+    prices: { parter: 8000, balcony: 5000 },
+  },
+  {
+    slug: 'almas-pen-aisha-aktobe', category: 'theatre', city: 'aktobe', venue: 'Театр драмы им. Т. Ахтанова',
+    title_ru: 'Спектакль «Алмас пен Айша»', title_kk: '«Алмас пен Айша» спектаклі', title_en: 'Play “Almas and Aisha”',
+    desc_ru: 'Лирическая история о любви, верности и выборе. Постановка по мотивам народных преданий.',
+    desc_kk: 'Махаббат, адалдық және таңдау туралы лирикалық әңгіме. Халық аңыздарының желісімен қойылым.',
+    desc_en: 'A lyrical story about love, loyalty and choice, based on folk legends.',
+    starts: '2027-01-15T19:00:00+05:00', poster: '/img/posters/romeo.jpg', age: '12+', duration: '2 ч 10 мин', featured: 0,
+    prices: { parter: 7000, balcony: 4500 },
+  },
+  {
+    slug: 'muzyka-velikoy-stepi-kyzylorda', category: 'concerts', city: 'kyzylorda', venue: 'Дворец культуры им. А. Токмаганбетова',
+    title_ru: 'Концерт «Музыка Великой степи»', title_kk: '«Ұлы дала музыкасы» концерті', title_en: 'Concert “Music of the Great Steppe”',
+    desc_ru: 'Кюи, народные песни и произведения казахстанских композиторов в исполнении фольклорно-этнографического ансамбля.',
+    desc_kk: 'Фольклорлық-этнографиялық ансамбль орындауындағы күйлер, халық әндері және қазақстандық композиторлардың туындылары.',
+    desc_en: 'Kuis, folk songs and works by Kazakhstani composers performed by a folklore ensemble.',
+    starts: '2027-01-20T19:00:00+05:00', poster: '/img/posters/clay.jpg', age: '6+', duration: '2 ч', featured: 0,
+    prices: { parter: 6000, balcony: 3500 },
+  },
+  {
+    slug: 'novogodnee-chudo-atyrau', category: 'kids', city: 'atyrau', venue: 'Театр им. М. Махатаева',
+    title_ru: '«Новогоднее чудо»', title_kk: '«Жаңа жылдық ғажайып»', title_en: '“New Year Miracle”',
+    desc_ru: 'Волшебная новогодняя история для детей и родителей. Песни, танцы, игры у ёлки и встреча с Дедом Морозом.',
+    desc_kk: 'Балалар мен ата-аналарға арналған сиқырлы жаңа жылдық әңгіме. Ән, би, ойындар және Аяз атамен кездесу.',
+    desc_en: 'A magical New Year story for children and parents with songs, dances, games and Father Frost.',
+    starts: '2026-12-27T16:00:00+05:00', poster: '/img/posters/fabrika.jpg', age: '0+', duration: '1 ч 15 мин', featured: 0,
+    prices: { parter: 5000, balcony: 3000 },
+  },
+];
+
+function mulberry32(a) {
+  return function () {
+    a |= 0;
+    a = (a + 0x6d2b79f5) | 0;
+    let t = Math.imul(a ^ (a >>> 15), 1 | a);
+    t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
+    return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+  };
+}
+
+function hashString(value) {
+  let h = 2166136261;
+  for (let i = 0; i < value.length; i += 1) {
+    h ^= value.charCodeAt(i);
+    h = Math.imul(h, 16777619);
+  }
+  return h >>> 0;
+}
+
+function seedDatabase(db, { reset = false, now = new Date() } = {}) {
+  if (reset) {
+    db.exec('PRAGMA foreign_keys = OFF;');
+    for (const table of [
+      'tickets',
+      'order_seats',
+      'orders',
+      'event_seats',
+      'event_prices',
+      'events',
+      'hall_rows',
+      'venue_categories',
+      'venues',
+      'cities',
+      'admin_sessions',
+      'audit_log',
+    ]) {
+      db.exec(`DELETE FROM ${table};`);
+    }
+    db.exec('PRAGMA foreign_keys = ON;');
+  }
+
+  for (const [key, value] of Object.entries(DEFAULT_SETTINGS)) {
+    db.prepare('INSERT OR IGNORE INTO settings (key, value) VALUES (?, ?)').run(key, value);
+  }
+  ensureAdminPassword(db, config.ADMIN_PASSWORD);
+
+  if (db.prepare('SELECT COUNT(*) AS c FROM cities').get().c > 0) {
+    return { seeded: false };
+  }
+
+  const nowIso = now.toISOString();
+  db.exec('BEGIN IMMEDIATE');
+  try {
+    const cityIds = {};
+    const insertCity = db.prepare('INSERT INTO cities (slug, name_ru, name_kk, name_en, sort) VALUES (?, ?, ?, ?, ?)');
+    CITIES.forEach((city, index) => {
+      const info = insertCity.run(city[0], city[1], city[2], city[3], index);
+      cityIds[city[0]] = Number(info.lastInsertRowid);
+    });
+
+    const venueIds = {};
+    const insertVenue = db.prepare('INSERT INTO venues (city_id, name, address, hall_name, created_at) VALUES (?, ?, ?, ?, ?)');
+    const insertVenueCat = db.prepare(
+      'INSERT INTO venue_categories (venue_id, code, name_ru, name_kk, name_en, default_price) VALUES (?, ?, ?, ?, ?, ?)',
+    );
+    const insertRow = db.prepare('INSERT INTO hall_rows (venue_id, row_index, row_label, seats, category_code) VALUES (?, ?, ?, ?, ?)');
+    for (const [city, name, address, hall, cats, rowSpec] of VENUES) {
+      const venueInfo = insertVenue.run(cityIds[city], name, address, hall, nowIso);
+      const venueId = Number(venueInfo.lastInsertRowid);
+      venueIds[city + '|' + name] = venueId;
+      for (const [code, price] of Object.entries(cats)) {
+        const names = CATEGORY_NAMES[code];
+        insertVenueCat.run(venueId, code, names.ru, names.kk, names.en, price);
+      }
+      let rowIndex = 0;
+      for (const [count, seats, cat] of rowSpec) {
+        for (let i = 0; i < count; i += 1) {
+          rowIndex += 1;
+          insertRow.run(venueId, rowIndex, `Ряд ${rowIndex}`, seats, cat);
+        }
+      }
+    }
+
+    const insertEvent = db.prepare(
+      `INSERT INTO events (city_id, venue_id, slug, category, title_ru, title_kk, title_en, description_ru, description_kk,
+        description_en, starts_at, poster_path, age_rating, duration, status, featured, created_at)
+       VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 'published', ?, ?)`,
+    );
+    const insertPrice = db.prepare('INSERT INTO event_prices (event_id, category_code, price_kzt) VALUES (?, ?, ?)');
+    const insertSeat = db.prepare(
+      `INSERT INTO event_seats (event_id, seat_key, row_index, row_label, seat_number, category_code, price_kzt, status, order_id, updated_at)
+       VALUES (?, ?, ?, ?, ?, ?, ?, ?, NULL, ?)`,
+    );
+    const rowsByVenue = new Map();
+    for (const event of EVENTS) {
+      const venueId = venueIds[event.city + '|' + event.venue];
+      if (!venueId) throw new Error(`Seed: venue not found for ${event.slug}`);
+      const info = insertEvent.run(
+        cityIds[event.city],
+        venueId,
+        event.slug,
+        event.category,
+        event.title_ru,
+        event.title_kk,
+        event.title_en,
+        event.desc_ru,
+        event.desc_kk,
+        event.desc_en,
+        new Date(event.starts).toISOString(),
+        event.poster,
+        event.age,
+        event.duration,
+        event.featured ? 1 : 0,
+        nowIso,
+      );
+      const eventId = Number(info.lastInsertRowid);
+      for (const [code, price] of Object.entries(event.prices)) {
+        insertPrice.run(eventId, code, price);
+      }
+      if (!rowsByVenue.has(venueId)) {
+        rowsByVenue.set(venueId, db.prepare('SELECT * FROM hall_rows WHERE venue_id = ? ORDER BY row_index').all(venueId));
+      }
+      const rand = mulberry32(hashString(event.slug));
+      for (const row of rowsByVenue.get(venueId)) {
+        const price = event.prices[row.category_code] ?? 0;
+        for (let n = 1; n <= row.seats; n += 1) {
+          const blockChance = row.row_index === 1 ? 0.12 : 0.24;
+          const blocked = rand() < blockChance;
+          insertSeat.run(
+            eventId,
+            `r${row.row_index}-s${n}`,
+            row.row_index,
+            row.row_label,
+            n,
+            row.category_code,
+            price,
+            blocked ? 'blocked' : 'free',
+            nowIso,
+          );
+        }
+      }
+    }
+    db.exec('COMMIT');
+  } catch (error) {
+    db.exec('ROLLBACK');
+    throw error;
+  }
+  return { seeded: true };
+}
+
+if (require.main === module) {
+  const reset = process.argv.includes('--reset');
+  const db = openDb(config.DB_PATH);
+  const result = seedDatabase(db, { reset });
+  console.log(result.seeded ? 'Seed complete.' : 'Database already seeded (use --reset to reseed).');
+  console.log('Admin password: from ADMIN_PASSWORD env or default "admin123" (change with npm run set-password -- <password>).');
+  db.close();
+}
+
+module.exports = { seedDatabase, CITIES, VENUES, EVENTS };

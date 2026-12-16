@@ -1,0 +1,28 @@
+<%- include('partials/head') %>
+<div class="admin-filters">
+  <% [['', 'Все'], ['awaiting_review', 'Чеки на проверке'], ['pending_payment', 'Ожидают оплату'], ['confirmed', 'Подтверждённые'], ['rejected', 'Отклонённые'], ['expired', 'Истёкшие']].forEach(function(f){ %>
+  <a class="filter-chip <%= status === f[0] ? 'active' : '' %>" href="/admin/orders<%= f[0] ? '?status=' + f[0] : '' %>"><%= f[1] %></a>
+  <% }); %>
+</div>
+<section class="admin-card">
+  <table class="admin-table">
+    <thead><tr><th>ID</th><th>Код</th><th>Событие</th><th>Покупатель</th><th>Мест</th><th>Сумма</th><th>Статус</th><th>Создан</th><th></th></tr></thead>
+    <tbody>
+      <% orders.forEach(function(o){ %>
+      <tr>
+        <td><%= o.id %></td>
+        <td><code><%= o.public_token.slice(0, 10) %>&hellip;</code></td>
+        <td><%= o.event_title %></td>
+        <td><%= o.buyer_name %><br><small><%= o.phone %></small></td>
+        <td><%= o.seats_count %></td>
+        <td><%= new Intl.NumberFormat('ru-RU').format(o.total_kzt) %> ₸</td>
+        <td><span class="status status-<%= o.status %>"><%= ({ pending_payment: 'Ожидает оплату', awaiting_review: 'Чек на проверке', confirmed: 'Подтверждён', rejected: 'Отклонён', expired: 'Истёк' })[o.status] || o.status %></span></td>
+        <td><small><%= new Date(o.created_at).toLocaleString('ru-RU', { timeZone: 'Asia/Almaty' }) %></small></td>
+        <td><a href="/admin/orders/<%= o.id %>">Открыть</a></td>
+      </tr>
+      <% }); %>
+      <% if (!orders.length) { %><tr><td colspan="9" class="muted">Заказов нет.</td></tr><% } %>
+    </tbody>
+  </table>
+</section>
+<%- include('partials/footer') %>

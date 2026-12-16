@@ -1,0 +1,25 @@
+<%- include('partials/head') %>
+<div class="admin-toolbar">
+  <a class="btn btn-primary" href="/admin/venues/new">+ Новая площадка</a>
+</div>
+<section class="admin-card">
+  <table class="admin-table">
+    <thead><tr><th>ID</th><th>Название</th><th>Город</th><th>Зал</th><th>Адрес</th><th>Рядов</th><th>Мест</th><th>Категории</th><th></th></tr></thead>
+    <tbody>
+      <% venues.forEach(function(v){ %>
+      <tr>
+        <td><%= v.id %></td>
+        <td><strong><%= v.name %></strong></td>
+        <td><%= v.city_name %></td>
+        <td><%= v.hall_name %></td>
+        <td><%= v.address %></td>
+        <td><%= v.rows.length %></td>
+        <td><%= v.rows.reduce(function(s, r){ return s + r.seats; }, 0) %></td>
+        <td><%= v.categories.map(function(c){ return c.code; }).join(', ') %></td>
+        <td><a href="/admin/venues/<%= v.id %>">Редактировать</a></td>
+      </tr>
+      <% }); %>
+    </tbody>
+  </table>
+</section>
+<%- include('partials/footer') %>

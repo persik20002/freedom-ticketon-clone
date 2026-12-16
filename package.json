@@ -1,0 +1,22 @@
+{
+  "name": "ticketon-clone",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Local ticket-selling website (TicketON-style) with admin panel, seat maps, direct-transfer payments and receipt upload",
+  "type": "commonjs",
+  "main": "src/server.js",
+  "scripts": {
+    "start": "node src/server.js",
+    "seed": "node src/seed.js",
+    "set-password": "node scripts/set-password.js",
+    "test": "node --test \"test/*.test.js\"",
+    "smoke": "node scripts/smoke-test.js"
+  },
+  "dependencies": {
+    "cookie-parser": "^1.4.7",
+    "ejs": "^3.1.10",
+    "express": "^4.21.2",
+    "multer": "^2.0.2",
+    "qrcode": "^1.5.4"
+  }
+}

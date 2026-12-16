@@ -1,0 +1,62 @@
+<%- include('partials/head') %>
+<% if (!order) { %>
+  <p>Заказ не найден. <a href="/admin/orders">К списку</a></p>
+<% } else { %>
+  <% if (notice === 'confirmed') { %><div class="alert alert-success">Оплата подтверждена, билеты выданы.</div><% } %>
+  <% if (notice === 'rejected') { %><div class="alert alert-error">Заказ отклонён, места освобождены.</div><% } %>
+  <% if (error) { %><div class="alert alert-error">Ошибка: <%= error %></div><% } %>
+  <div class="order-admin-grid">
+    <section class="admin-card">
+      <h2>Заказ <code><%= order.public_token %></code></h2>
+      <dl class="kv">
+        <div><dt>Статус</dt><dd><span class="status status-<%= order.status %>"><%= ({ pending_payment: 'Ожидает оплату', awaiting_review: 'Чек на проверке', confirmed: 'Подтверждён', rejected: 'Отклонён', expired: 'Истёк' })[order.status] || order.status %></span></dd></div>
+        <div><dt>Событие</dt><dd><%= event ? event.title_ru : '—' %></dd></div>
+        <div><dt>Дата события</dt><dd><%= event ? new Date(event.starts_at).toLocaleString('ru-RU', { timeZone: 'Asia/Almaty' }) : '—' %></dd></div>
+        <div><dt>Покупатель</dt><dd><%= order.buyer_name %></dd></div>
+        <div><dt>Телефон</dt><dd><%= order.phone %></dd></div>
+        <div><dt>E-mail</dt><dd><%= order.email %></dd></div>
+        <div><dt>Билеты</dt><dd><%= new Intl.NumberFormat('ru-RU').format(order.subtotal_kzt) %> ₸</dd></div>
+        <div><dt>Сервисный сбор</dt><dd><%= new Intl.NumberFormat('ru-RU').format(order.fee_kzt) %> ₸</dd></div>
+        <div><dt>Итого</dt><dd><strong><%= new Intl.NumberFormat('ru-RU').format(order.total_kzt) %> ₸</strong></dd></div>
+        <div><dt>Способ оплаты</dt><dd><%= order.payment_provider %></dd></div>
+        <div><dt>Создан</dt><dd><%= new Date(order.created_at).toLocaleString('ru-RU', { timeZone: 'Asia/Almaty' }) %></dd></div>
+        <div><dt>Бронь до</dt><dd><%= order.hold_expires_at ? new Date(order.hold_expires_at).toLocaleString('ru-RU', { timeZone: 'Asia/Almaty' }) : '—' %></dd></div>
+        <% if (order.receipt_uploaded_at) { %><div><dt>Чек загружен</dt><dd><%= new Date(order.receipt_uploaded_at).toLocaleString('ru-RU', { timeZone: 'Asia/Almaty' }) %></dd></div><% } %>
+        <% if (order.reject_reason) { %><div><dt>Причина отклонения</dt><dd><%= order.reject_reason %></dd></div><% } %>
+      </dl>
+      <h3>Места</h3>
+      <ul class="plain-list">
+        <% seats.forEach(function(s){ %><li>Ряд <%= s.row_index %>, место <%= s.seat_number %> — <%= s.category_code %> — <%= new Intl.NumberFormat('ru-RU').format(s.price_kzt) %> ₸</li><% }); %>
+      </ul>
+      <% if (['pending_payment', 'awaiting_review'].includes(order.status)) { %>
+      <div class="admin-actions">
+        <form method="post" action="/admin/orders/<%= order.id %>/confirm">
+          <input type="hidden" name="_csrf" value="<%= admin.csrf_token %>">
+          <button type="submit" class="btn btn-primary">Подтвердить оплату и выдать билеты</button>
+        </form>
+        <form method="post" action="/admin/orders/<%= order.id %>/reject" class="reject-form">
+          <input type="hidden" name="_csrf" value="<%= admin.csrf_token %>">
+          <input type="text" name="reason" placeholder="Причина отклонения" maxlength="300">
+          <button type="submit" class="btn btn-danger">Отклонить</button>
+        </form>
+      </div>
+      <% } %>
+      <% if (order.status === 'confirmed') { %>
+        <p><a href="/ru/ticket/<%= order.public_token %>" target="_blank">Открыть билет для покупателя &rarr;</a></p>
+      <% } %>
+    </section>
+    <section class="admin-card">
+      <h2>Чек об оплате</h2>
+      <% if (!receipt) { %>
+        <p class="muted">Чек ещё не загружен.</p>
+      <% } else if (receiptIsPdf) { %>
+        <p><a href="/admin/receipts/<%= receipt %>" target="_blank">Открыть PDF-чек &rarr;</a></p>
+        <iframe src="/admin/receipts/<%= receipt %>" class="receipt-frame" title="Чек"></iframe>
+      <% } else { %>
+        <a href="/admin/receipts/<%= receipt %>" target="_blank"><img class="receipt-img" src="/admin/receipts/<%= receipt %>" alt="Чек"></a>
+        <p><a href="/admin/receipts/<%= receipt %>" target="_blank">Открыть в новой вкладке</a></p>
+      <% } %>
+    </section>
+  </div>
+<% } %>
+<%- include('partials/footer') %>

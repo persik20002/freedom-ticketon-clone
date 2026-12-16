@@ -1,0 +1,116 @@
+<%- include('partials/head') %>
+<% if (event) { %>
+<div class="admin-toolbar">
+  <a class="btn btn-outline" href="/admin/events/<%= event.id %>/seats"><strong>Занятость мест (занято / свободно)</strong></a>
+  <a class="btn btn-outline" href="#seat-editor">Редактор мест ниже</a>
+</div>
+<% } %>
+<% if (error) { %><div class="alert alert-error"><%= error %></div><% } %>
+<% if (typeof query !== 'undefined' && query && query.notice === 'saved') { %><div class="alert alert-success">Сохранено.</div><% } %>
+<% if (typeof query !== 'undefined' && query && query.error) { %><div class="alert alert-error"><%= query.error %></div><% } %>
+<form method="post" action="<%= event ? '/admin/events/' + event.id : '/admin/events' %>" class="admin-card event-form">
+  <input type="hidden" name="_csrf" value="<%= admin.csrf_token %>">
+  <div class="form-grid">
+    <div class="form-row">
+      <label>Город</label>
+      <select name="city_id" required>
+        <% cities.forEach(function(c){ %><option value="<%= c.id %>" <%= event && event.city_id === c.id ? 'selected' : '' %>><%= c.name_ru %></option><% }); %>
+      </select>
+    </div>
+    <div class="form-row">
+      <label>Площадка</label>
+      <select name="venue_id" id="venue-select" required>
+        <% venues.forEach(function(v){ %>
+        <option value="<%= v.id %>" data-cats="<%- JSON.stringify(v.categories.map(function(c){ return { code: c.code, name: c.name_ru, price: c.default_price }; })).replace(/"/g, '&quot;') %>" <%= event && event.venue_id === v.id ? 'selected' : '' %>><%= v.name %> (<%= v.hall_name %>) — <%= v.city_name %></option>
+        <% }); %>
+      </select>
+    </div>
+    <div class="form-row">
+      <label>Категория</label>
+      <select name="category">
+        <% categories.forEach(function(c){ %><option value="<%= c.id %>" <%= event && event.category === c.id ? 'selected' : '' %>><%= c.name %></option><% }); %>
+      </select>
+    </div>
+    <div class="form-row">
+      <label>Дата и время (Алматы, UTC+5)</label>
+      <input type="datetime-local" name="starts_at" required value="<%= startsInput %>">
+    </div>
+  </div>
+  <div class="form-row"><label>Название (RU)</label><input type="text" name="title_ru" required maxlength="300" value="<%= event ? event.title_ru : '' %>"></div>
+  <div class="form-grid">
+    <div class="form-row"><label>Название (KK)</label><input type="text" name="title_kk" maxlength="300" value="<%= event ? (event.title_kk || '') : '' %>"></div>
+    <div class="form-row"><label>Название (EN)</label><input type="text" name="title_en" maxlength="300" value="<%= event ? (event.title_en || '') : '' %>"></div>
+  </div>
+  <div class="form-row"><label>Описание (RU)</label><textarea name="description_ru" rows="3" maxlength="4000"><%= event ? (event.description_ru || '') : '' %></textarea></div>
+  <div class="form-grid">
+    <div class="form-row"><label>Описание (KK)</label><textarea name="description_kk" rows="3" maxlength="4000"><%= event ? (event.description_kk || '') : '' %></textarea></div>
+    <div class="form-row"><label>Описание (EN)</label><textarea name="description_en" rows="3" maxlength="4000"><%= event ? (event.description_en || '') : '' %></textarea></div>
+  </div>
+  <div class="form-grid">
+    <div class="form-row"><label>Постер (путь)</label><input type="text" name="poster_path" maxlength="300" value="<%= event ? (event.poster_path || '') : '/img/posters/jaidarman.jpeg' %>" list="poster-list"></div>
+    <div class="form-row"><label>Возраст</label><input type="text" name="age_rating" maxlength="10" value="<%= event ? event.age_rating : '0+' %>"></div>
+    <div class="form-row"><label>Длительность</label><input type="text" name="duration" maxlength="60" value="<%= event ? (event.duration || '') : '' %>"></div>
+  </div>
+  <datalist id="poster-list">
+    <option value="/img/posters/romeo.jpg"></option><option value="/img/posters/schelkunchik.jpg"></option>
+    <option value="/img/posters/standup.jpg"></option><option value="/img/posters/ice.png"></option>
+    <option value="/img/posters/clay.jpg"></option><option value="/img/posters/lecture.jpg"></option>
+    <option value="/img/posters/jaidarman.jpeg"></option><option value="/img/posters/gadgets.jpg"></option>
+    <option value="/img/posters/fabrika.jpg"></option><option value="/img/posters/hockey.jpg"></option>
+    <option value="/img/posters/abai.jpg"></option><option value="/img/posters/bolek.jpg"></option>
+  </datalist>
+  <div class="form-grid">
+    <div class="form-row"><label>Slug (необязательно, для новых)</label><input type="text" name="slug" maxlength="100" value="<%= event ? event.slug : '' %>"></div>
+    <div class="form-row"><label>Статус</label><select name="status"><option value="published" <%= !event || event.status === 'published' ? 'selected' : '' %>>Опубликовано</option><option value="draft" <%= event && event.status === 'draft' ? 'selected' : '' %>>Черновик</option></select></div>
+    <div class="form-row checkbox-row"><label><input type="checkbox" name="featured" value="1" <%= event && event.featured ? 'checked' : '' %>> Рекомендуемое</label></div>
+  </div>
+  <h3>Цены по категориям (₸)</h3>
+  <div id="price-fields" class="form-grid">
+    <% Object.keys(prices).forEach(function(code){ %>
+    <div class="form-row"><label>Цена: <%= code %></label><input type="number" min="0" step="50" name="price_<%= code %>" value="<%= prices[code] %>"></div>
+    <% }); %>
+    <% if (!Object.keys(prices).length) { %>
+    <div class="form-row"><label>Цена: parter</label><input type="number" min="0" step="50" name="price_parter" value=""></div>
+    <div class="form-row"><label>Цена: balcony</label><input type="number" min="0" step="50" name="price_balcony" value=""></div>
+    <div class="form-row"><label>Цена: gallery</label><input type="number" min="0" step="50" name="price_gallery" value=""></div>
+    <% } %>
+  </div>
+  <p class="muted">При смене площадки список цен обновится. Пустое поле = цена по умолчанию площадки.</p>
+  <div class="admin-actions">
+    <button type="submit" class="btn btn-primary">Сохранить событие</button>
+    <a class="btn btn-outline" href="/admin/events">К списку</a>
+  </div>
+</form>
+
+<% if (event) { %>
+<section class="admin-card" id="seat-editor">
+  <div class="admin-card-head">
+    <h2>Редактор мест (занято / свободно)</h2>
+    <span class="muted">Клик по свободному месту — пометить занятым, по занятому — освободить. Проданные/забронированные места не меняются.</span>
+  </div>
+  <div class="seat-editor" data-event-id="<%= event.id %>">
+    <div class="seat-legend">
+      <span class="legend-item"><i class="seat-dot seat-free"></i>Свободно</span>
+      <span class="legend-item"><i class="seat-dot seat-blocked"></i>Занято</span>
+      <span class="legend-item"><i class="seat-dot seat-held"></i>Бронь</span>
+      <span class="legend-item"><i class="seat-dot seat-sold"></i>Продано</span>
+    </div>
+    <% rows.forEach(function(row){ %>
+    <div class="seat-row">
+      <span class="row-label"><%= row.label %></span>
+      <div class="seat-row-seats">
+        <% row.seats.forEach(function(seat){ %>
+        <button type="button" class="seat seat-admin seat-<%= seat.status %>" data-key="<%= seat.seat_key %>" data-status="<%= seat.status %>" title="<%= seat.seat_key %>"><%= seat.seat_number %></button>
+        <% }); %>
+      </div>
+    </div>
+    <% }); %>
+  </div>
+</section>
+<form method="post" action="/admin/events/<%= event.id %>/delete" onsubmit="return confirm('Удалить событие?')" class="admin-card">
+  <input type="hidden" name="_csrf" value="<%= admin.csrf_token %>">
+  <button type="submit" class="btn btn-danger">Удалить событие</button>
+  <span class="muted">Удалить можно только событие без заказов.</span>
+</form>
+<% } %>
+<%- include('partials/footer', { pageScript: event ? '/js/admin-seats.js' : null }) %>

@@ -1,0 +1,13 @@
+<%- include('partials/head', { admin: null }) %>
+<div class="admin-login-wrap">
+  <form class="admin-login-card" method="post" action="/admin/login">
+    <div class="admin-login-logo"><img class="admin-logo-img" src="/img/ticketon-icon.jpeg" alt="Freedom Ticketon"> Freedom Ticketon</div>
+    <h1>Вход в админку</h1>
+    <% if (error) { %><div class="alert alert-error"><%= error %></div><% } %>
+    <label for="password">Пароль администратора</label>
+    <input id="password" name="password" type="password" required autofocus autocomplete="current-password">
+    <button type="submit" class="btn btn-primary btn-block">Войти</button>
+    <p class="admin-login-hint">По умолчанию пароль <code>admin123</code> (задаётся переменной ADMIN_PASSWORD или командой <code>npm run set-password -- новый_пароль</code>).</p>
+  </form>
+</div>
+<%- include('partials/footer', { admin: null }) %>

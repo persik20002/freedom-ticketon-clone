@@ -1,0 +1,26 @@
+<%- include('partials/head') %>
+<div class="admin-toolbar">
+  <a class="btn btn-primary" href="/admin/events/new">+ Новое событие</a>
+</div>
+<section class="admin-card">
+  <table class="admin-table">
+    <thead><tr><th>ID</th><th>Постер</th><th>Название</th><th>Город</th><th>Площадка</th><th>Дата</th><th>Мест (своб.)</th><th>Заказов</th><th>Статус</th><th></th></tr></thead>
+    <tbody>
+      <% events.forEach(function(e){ %>
+      <tr>
+        <td><%= e.id %></td>
+        <td><img src="<%= e.poster_path %>" alt="" class="thumb"></td>
+        <td><strong><%= e.title_ru %></strong><br><small><%= e.slug %></small></td>
+        <td><%= e.city_name %></td>
+        <td><%= e.venue_name %></td>
+        <td><%= new Date(e.starts_at).toLocaleString('ru-RU', { timeZone: 'Asia/Almaty' }) %></td>
+        <td><%= e.seats_count %> (<%= e.free_count %>)</td>
+        <td><%= e.orders_count %></td>
+        <td><%= e.status === 'published' ? 'Опубликовано' : 'Черновик' %></td>
+        <td><a href="/admin/events/<%= e.id %>">Редактировать</a><br><a href="/admin/events/<%= e.id %>/seats"><strong>Места: занято / свободно</strong></a></td>
+      </tr>
+      <% }); %>
+    </tbody>
+  </table>
+</section>
+<%- include('partials/footer') %>

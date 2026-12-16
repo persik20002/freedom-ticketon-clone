@@ -1,0 +1,113 @@
+<%- include('partials/head') %>
+<div class="container steps">
+  <div class="step done">1. <%= t('checkout.steps.seats') %></div>
+  <div class="step done">2. <%= t('checkout.steps.details') %></div>
+  <div class="step active">3. <%= t('checkout.steps.payment') %></div>
+  <div class="step">4. <%= t('checkout.steps.ticket') %></div>
+</div>
+<section class="container payment-layout">
+  <div class="payment-main" data-order-token="<%= order.public_token %>" data-order-status="<%= order.status %>">
+    <h1><%= t('payment.title') %></h1>
+    <% if (uploaded) { %><div class="alert alert-success"><%= t('payment.uploaded') %></div><% } %>
+    <% if (errorText) { %><div class="alert alert-error"><%= errorText %></div><% } %>
+    <% if (order.payment_provider === 'crocopay' && !crocopayUrl && order.status === 'pending_payment') { %><div class="alert alert-info"><%= t('payment.crocopayFailed') %></div><% } %>
+
+    <% if (order.status === 'expired') { %>
+      <div class="status-card">
+        <h2><%= t('payment.expired') %></h2>
+        <p><%= t('payment.expiredText') %></p>
+        <a class="btn btn-primary" href="<%= url('/events/' + event.slug) %>"><%= t('checkout.chooseOther') %></a>
+      </div>
+    <% } else if (order.status === 'rejected') { %>
+      <div class="status-card">
+        <h2><%= t('payment.rejected') %></h2>
+        <p><%= t('payment.rejectedText') %></p>
+        <p><%= t('payment.supportText') %> <a href="tel:<%= card.supportPhone.replace(/[^+0-9]/g, '') %>"><%= card.supportPhone %></a>, <a href="mailto:<%= card.supportEmail %>"><%= card.supportEmail %></a></p>
+        <a class="btn btn-primary" href="<%= url('/') %>"><%= t('payment.backHome') %></a>
+      </div>
+    <% } else if (crocopayUrl) { %>
+      <div class="status-card">
+        <h2><%= t('payment.crocopayRedirect') %></h2>
+        <p><%= t('payment.crocopayText') %></p>
+        <a class="btn btn-primary" id="crocopay-link" href="<%= crocopayUrl %>"><%= t('payment.crocopayRedirect') %></a>
+      </div>
+    <% } else if (order.status === 'awaiting_review') { %>
+      <div class="status-card status-review" data-order-token="<%= order.public_token %>">
+        <div class="spinner" aria-hidden="true"></div>
+        <h2><%= t('payment.uploadedTitle') %></h2>
+        <p><%= t('payment.uploadedText') %></p>
+        <p class="muted"><%= t('payment.orderCode') %>: <strong><%= order.public_token %></strong> · <%= t('payment.timeLeft') %>: <strong data-countdown="<%= order.hold_expires_at %>" data-hours-label="<%= t('common.hours') %>">—</strong></p>
+      </div>
+      <form class="upload-card" method="post" enctype="multipart/form-data" action="<%= url('/payment/' + order.public_token + '/receipt') %>">
+        <h3><%= t('payment.uploadReplace') %></h3>
+        <input type="file" name="receipt" accept="image/jpeg,image/png,image/webp,application/pdf" required>
+        <p class="muted"><%= t('payment.receiptTypes') %></p>
+        <button class="btn btn-outline" type="submit"><%= t('payment.uploadButton') %></button>
+      </form>
+    <% } else { %>
+      <div class="notice-banner">
+        <span class="notice-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M12 3l10 18H2L12 3z"/><path d="M12 9v5"/><circle cx="12" cy="17.5" r="0.9" fill="currentColor"/></svg></span>
+        <div>
+          <strong><%= t('payment.noticeTitle') %></strong>
+          <p><%= card.notice || t('payment.noticeTitle') %></p>
+        </div>
+      </div>
+      <div class="transfer-card">
+        <h2><%= t('payment.transferTitle') %></h2>
+        <div class="transfer-amount">
+          <span><%= t('payment.amount') %></span>
+          <strong id="amount-value"><%= formatPrice(order.total_kzt) %></strong>
+          <button type="button" class="copy-btn" data-copy="<%= order.total_kzt %>"><%= t('payment.copy') %></button>
+        </div>
+        <p class="muted"><%= t('payment.payExact') %></p>
+        <dl class="transfer-details">
+          <div>
+            <dt><%= t('payment.cardNumber') %></dt>
+            <dd><span id="card-number"><%= card.number %></span><button type="button" class="copy-btn" data-copy="<%= card.number.replace(/\s+/g, '') %>"><%= t('payment.copy') %></button></dd>
+          </div>
+          <div><dt><%= t('payment.holder') %></dt><dd><%= card.holder %></dd></div>
+          <div><dt><%= t('payment.bank') %></dt><dd><%= card.bank %></dd></div>
+        </dl>
+        <div class="transfer-timer"><%= t('payment.timeLeft') %>: <strong data-countdown="<%= order.hold_expires_at %>" data-hours-label="<%= t('common.hours') %>">—</strong></div>
+        <ol class="transfer-steps">
+          <li><%= t('payment.instruction1') %></li>
+          <li><%= t('payment.instruction2') %></li>
+          <li><%= t('payment.instruction3') %></li>
+        </ol>
+      </div>
+      <form class="upload-card" method="post" enctype="multipart/form-data" action="<%= url('/payment/' + order.public_token + '/receipt') %>">
+        <h3><%= t('payment.uploadTitle') %></h3>
+        <p class="muted"><%= t('payment.uploadHint') %></p>
+        <input type="file" name="receipt" accept="image/jpeg,image/png,image/webp,application/pdf" required>
+        <button class="btn btn-primary" type="submit"><%= t('payment.uploadButton') %></button>
+      </form>
+    <% } %>
+
+    <div class="support-box">
+      <strong><%= t('payment.support') %></strong>
+      <p><%= t('payment.supportText') %> <a href="tel:<%= card.supportPhone.replace(/[^+0-9]/g, '') %>"><%= card.supportPhone %></a> · <a href="mailto:<%= card.supportEmail %>"><%= card.supportEmail %></a></p>
+    </div>
+  </div>
+
+  <aside class="order-card">
+    <h2><%= t('payment.order') %> <span class="order-code"><%= order.public_token.slice(0, 8) %>&hellip;</span></h2>
+    <div class="order-event">
+      <img src="<%= event.poster_path %>" alt="">
+      <div>
+        <strong><%= event.title %></strong>
+        <span><%= formatDate(event.starts_at) %></span>
+        <span><%= event.venue_name %>, <%= event.city_name %></span>
+      </div>
+    </div>
+    <ul class="order-seats">
+      <% seats.forEach(function(s){ %><li><span><%= t('event.row') %> <%= s.row_index %>, <%= t('event.seat') %> <%= s.seat_number %></span><strong><%= formatPrice(s.price_kzt) %></strong></li><% }); %>
+    </ul>
+    <div class="order-totals">
+      <div><span><%= t('checkout.subtotal') %></span><span><%= formatPrice(order.subtotal_kzt) %></span></div>
+      <div><span><%= t('checkout.serviceFee') %></span><span><%= formatPrice(order.fee_kzt) %></span></div>
+      <div class="total"><span><%= t('checkout.total') %></span><strong><%= formatPrice(order.total_kzt) %></strong></div>
+    </div>
+    <p class="muted"><%= t('payment.orderCode') %>: <strong><%= order.public_token %></strong></p>
+  </aside>
+</section>
+<%- include('partials/footer') %>

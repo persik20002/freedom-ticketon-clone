@@ -1,0 +1,85 @@
+<%- include('partials/head') %>
+<section class="hero">
+  <div class="container hero-inner">
+    <div class="hero-copy">
+      <span class="hero-eyebrow"><%= t('site.tagline') %></span>
+      <h1><%= t('home.heroTitle') %></h1>
+      <p><%= t('home.heroSubtitle') %></p>
+      <div class="hero-actions">
+        <a class="btn btn-primary" href="#events"><%= t('home.heroCta') %></a>
+        <a class="btn btn-ghost" href="<%= url('/faq') %>"><%= t('nav.help') %></a>
+      </div>
+      <div class="hero-stats">
+        <div><strong>20M+</strong><span><%= t('home.trust1') %></span></div>
+        <div><strong>3000+</strong><span><%= t('home.trust2') %></span></div>
+        <div><strong>12</strong><span><%= t('home.trust3') %></span></div>
+      </div>
+    </div>
+    <% if (featured.length) { %>
+    <div class="hero-featured">
+      <% featured.slice(0, 2).forEach(function(ev){ %>
+      <a class="hero-card" href="<%= url('/events/' + ev.slug) %>">
+        <img src="<%= ev.poster_path %>" alt="<%= ev['title_' + locale] || ev.title_ru %>" loading="lazy">
+        <div class="hero-card-body">
+          <span class="chip"><%= t('home.featured') %></span>
+          <h3><%= ev['title_' + locale] || ev.title_ru %></h3>
+          <p><%= formatDate(ev.starts_at) %> · <%= ev.venue_name %></p>
+        </div>
+      </a>
+      <% }); %>
+    </div>
+    <% } %>
+  </div>
+</section>
+
+<section class="container cities-strip">
+  <h2 class="section-title"><%= t('home.citiesTitle') %></h2>
+  <div class="chips-row">
+    <a class="chip-link <%= !filters.city ? 'active' : '' %>" href="<%= url('/') %><%= filters.cat ? '?cat=' + filters.cat : '' %>"><%= t('home.filterCity') %></a>
+    <% cityCounts.forEach(function(c){ %>
+    <a class="chip-link <%= filters.city === c.slug ? 'active' : '' %>" href="<%= url('/') %>?city=<%= c.slug %><%= filters.cat ? '&cat=' + filters.cat : '' %>"><%= c.name %> <span><%= c.cnt %></span></a>
+    <% }); %>
+  </div>
+</section>
+
+<% if (featured.length) { %>
+<section class="container section">
+  <div class="section-head">
+    <h2 class="section-title"><%= t('home.popular') %></h2>
+    <a class="section-link" href="#events"><%= t('nav.allEvents') %> &rarr;</a>
+  </div>
+  <div class="event-grid">
+    <% featured.forEach(function(ev){ %><%- include('partials/event-card', { ev: ev }) %><% }); %>
+  </div>
+</section>
+<% } %>
+
+<section class="container section" id="events">
+  <div class="section-head">
+    <h2 class="section-title">
+      <%= t('home.allEvents') %>
+      <% if (filters.q) { %><span class="muted">&mdash; <%= t('home.resultsFor') %> &laquo;<%= filters.q %>&raquo;</span><% } %>
+    </h2>
+    <% if (filters.city || filters.cat || filters.q) { %><a class="section-link" href="<%= url('/') %>"><%= t('home.reset') %></a><% } %>
+  </div>
+  <% if (!events.length) { %>
+  <div class="empty-state">
+    <p><%= t('home.noEvents') %></p>
+    <a class="btn btn-primary" href="<%= url('/') %>"><%= t('home.reset') %></a>
+  </div>
+  <% } else { %>
+  <div class="event-grid">
+    <% events.forEach(function(ev){ %><%- include('partials/event-card', { ev: ev }) %><% }); %>
+  </div>
+  <% } %>
+</section>
+
+<section class="container section how-section">
+  <h2 class="section-title"><%= t('home.howToBuy') %></h2>
+  <div class="how-grid">
+    <div class="how-card"><span class="how-num">1</span><p><%= t('home.how1') %></p></div>
+    <div class="how-card"><span class="how-num">2</span><p><%= t('home.how2') %></p></div>
+    <div class="how-card"><span class="how-num">3</span><p><%= t('home.how3') %></p></div>
+  </div>
+</section>
+<%- include('partials/footer') %>

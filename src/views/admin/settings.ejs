@@ -1,0 +1,58 @@
+<%- include('partials/head') %>
+<% if (notice === 'saved') { %><div class="alert alert-success">Настройки сохранены.</div><% } %>
+<% if (error) { %><div class="alert alert-error"><%= error %></div><% } %>
+<form method="post" action="/admin/settings" class="admin-card">
+  <input type="hidden" name="_csrf" value="<%= admin.csrf_token %>">
+  <h2>Платежи</h2>
+  <div class="form-grid">
+    <div class="form-row">
+      <label>Режим оплаты</label>
+      <select name="payment_mode">
+        <option value="direct_transfer" <%= s.payment_mode === 'direct_transfer' ? 'selected' : '' %>>Прямой перевод на карту + чек (по умолчанию)</option>
+        <option value="crocopay" <%= s.payment_mode === 'crocopay' ? 'selected' : '' %>>CrocoPay (хостед-форма, редирект)</option>
+      </select>
+    </div>
+    <div class="form-row"><label>Сервисный сбор за билет, ₸</label><input type="number" min="0" step="1" name="service_fee_per_ticket" value="<%= s.service_fee_per_ticket %>"></div>
+    <div class="form-row"><label>Время брони, минут</label><input type="number" min="5" max="180" name="booking_minutes" value="<%= s.booking_minutes %>"></div>
+    <div class="form-row"><label>Срок проверки чека, часов</label><input type="number" min="1" max="168" name="receipt_hold_hours" value="<%= s.receipt_hold_hours %>"></div>
+  </div>
+  <h3>Реквизиты для прямого перевода</h3>
+  <div class="form-grid">
+    <div class="form-row"><label>Номер карты</label><input type="text" name="direct_card_number" value="<%= s.direct_card_number %>" maxlength="40"></div>
+    <div class="form-row"><label>Получатель</label><input type="text" name="direct_card_holder" value="<%= s.direct_card_holder %>" maxlength="120"></div>
+    <div class="form-row"><label>Банк</label><input type="text" name="direct_bank_name" value="<%= s.direct_bank_name %>" maxlength="120"></div>
+  </div>
+  <div class="form-row"><label>Текст уведомления «оплата картой недоступна»</label><textarea name="payment_unavailable_notice" rows="3" maxlength="1000"><%= s.payment_unavailable_notice %></textarea></div>
+  <h3>CrocoPay (если режим CrocoPay)</h3>
+  <div class="form-grid">
+    <div class="form-row"><label>Client-Id</label><input type="text" name="crocopay_client_id" value="<%= s.crocopay_client_id %>" maxlength="200" autocomplete="off"></div>
+    <div class="form-row"><label>Client-Secret</label><input type="text" name="crocopay_client_secret" value="<%= s.crocopay_client_secret %>" maxlength="300" autocomplete="off"></div>
+  </div>
+  <p class="muted">Используется hosted-форма CrocoPay: POST /api/v2/initiate-payment (KZT, BANK_TRANSFER). При отсутствии ключей сайт показывает прямой перевод. Колбэк: <code>/webhooks/crocopay?order=…</code>.</p>
+  <h3>Telegram-уведомления о чеках</h3>
+  <div class="form-grid">
+    <div class="form-row"><label>Токен бота</label><input type="text" name="telegram_bot_token" value="<%= s.telegram_bot_token %>" maxlength="200" autocomplete="off"></div>
+    <div class="form-row"><label>Chat ID</label><input type="text" name="telegram_chat_id" value="<%= s.telegram_chat_id %>" maxlength="100" autocomplete="off"></div>
+  </div>
+  <h3>Контакты и доверие</h3>
+  <div class="form-grid">
+    <div class="form-row"><label>Название сайта</label><input type="text" name="site_name" value="<%= s.site_name %>" maxlength="120"></div>
+    <div class="form-row"><label>Телефон поддержки</label><input type="text" name="support_phone" value="<%= s.support_phone %>" maxlength="60"></div>
+    <div class="form-row"><label>E-mail поддержки</label><input type="text" name="support_email" value="<%= s.support_email %>" maxlength="120"></div>
+  </div>
+  <div class="form-row"><label>Базовый URL сайта (для QR и колбэков; пусто = из запроса)</label><input type="text" name="site_base_url" value="<%= s.site_base_url %>" maxlength="300" placeholder="https://example.kz"></div>
+  <h3>Юридические реквизиты</h3>
+  <div class="form-grid">
+    <div class="form-row"><label>Наименование</label><input type="text" name="legal_name" value="<%= s.legal_name %>" maxlength="200"></div>
+    <div class="form-row"><label>БИН</label><input type="text" name="legal_bin" value="<%= s.legal_bin %>" maxlength="40"></div>
+    <div class="form-row"><label>ИИК</label><input type="text" name="legal_iik" value="<%= s.legal_iik %>" maxlength="60"></div>
+  </div>
+  <div class="form-row"><label>Адрес</label><input type="text" name="legal_address" value="<%= s.legal_address %>" maxlength="300"></div>
+  <div class="form-row"><label>Банк / БИК</label><input type="text" name="legal_bank" value="<%= s.legal_bank %>" maxlength="200"></div>
+  <h3>Смена пароля администратора</h3>
+  <div class="form-row"><label>Новый пароль (минимум 6 символов, пусто = не менять)</label><input type="password" name="new_password" minlength="6" maxlength="100" autocomplete="new-password"></div>
+  <div class="admin-actions">
+    <button type="submit" class="btn btn-primary">Сохранить настройки</button>
+  </div>
+</form>
+<%- include('partials/footer') %>

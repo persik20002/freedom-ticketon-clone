@@ -1,0 +1,53 @@
+<!doctype html>
+<html lang="<%= locale %>">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title><%= title ? title + ' — ' : '' %><%= siteName %></title>
+  <meta name="description" content="<%= t('site.description') %>">
+  <link rel="icon" href="/img/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="/css/site.css">
+</head>
+<body class="<%= typeof bodyClass !== 'undefined' ? bodyClass : '' %>">
+<header class="site-header">
+  <div class="top-strip">
+    <div class="container top-strip-inner">
+      <span><%= t('site.tagline') %></span>
+      <span><%= t('contacts.workHours') %> · <%= settings.support_phone %></span>
+    </div>
+  </div>
+  <div class="container header-main">
+    <a class="logo" href="<%= url('/') %>" aria-label="Freedom Ticketon">
+      <img class="logo-img" src="/img/freedom-ticketon.webp" alt="Freedom Ticketon">
+    </a>
+    <form class="city-form" method="get" action="<%= url('/') %>">
+      <label class="city-label" for="city-select"><%= t('nav.city') %>:</label>
+      <select id="city-select" name="city" onchange="this.form.submit()">
+        <option value=""><%= t('home.filterCity') %></option>
+        <% cities.forEach(function(c){ %><option value="<%= c.slug %>" <%= query.city === c.slug ? 'selected' : '' %>><%= c['name_' + locale] || c.name_ru %></option><% }); %>
+      </select>
+      <% if (query.cat) { %><input type="hidden" name="cat" value="<%= query.cat %>"><% } %>
+      <% if (query.q) { %><input type="hidden" name="q" value="<%= query.q %>"><% } %>
+    </form>
+    <form class="search-form" method="get" action="<%= url('/') %>" role="search">
+      <input type="search" name="q" value="<%= query.q || '' %>" placeholder="<%= t('home.searchPlaceholder') %>" aria-label="<%= t('nav.search') %>">
+      <% if (query.city) { %><input type="hidden" name="city" value="<%= query.city %>"><% } %>
+      <% if (query.cat) { %><input type="hidden" name="cat" value="<%= query.cat %>"><% } %>
+      <button type="submit" aria-label="<%= t('nav.search') %>"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="11" cy="11" r="7"></circle><path d="M20 20l-3.5-3.5"></path></svg></button>
+    </form>
+    <nav class="header-links" aria-label="<%= t('nav.menu') %>">
+      <a href="<%= url('/my') %>"><%= t('nav.myTickets') %></a>
+      <a href="<%= url('/faq') %>"><%= t('nav.help') %></a>
+      <div class="lang-switch">
+        <% ['ru','kk','en'].forEach(function(l){ %><a class="<%= l === locale ? 'active' : '' %>" href="<%= switchUrl(l) %>"><%= l.toUpperCase() %></a><% }); %>
+      </div>
+    </nav>
+  </div>
+  <nav class="cat-nav" aria-label="<%= t('home.filterCategory') %>">
+    <div class="container cat-nav-inner">
+      <a class="cat-link" href="<%= url('/') %>"><%= t('nav.allEvents') %></a>
+      <% categories.forEach(function(c){ %><a class="cat-link <%= query.cat === c.id ? 'active' : '' %>" href="<%= url('/') %>?cat=<%= c.id %><%= query.city ? '&city=' + encodeURIComponent(query.city) : '' %>"><%= c.name %></a><% }); %>
+    </div>
+  </nav>
+</header>
+<main class="site-main">

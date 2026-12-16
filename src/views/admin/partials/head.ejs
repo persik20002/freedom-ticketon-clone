@@ -1,0 +1,34 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="csrf-token" content="<%= admin ? admin.csrf_token : '' %>">
+  <title><%= title %> — Админка</title>
+  <link rel="stylesheet" href="/css/admin.css">
+</head>
+<body class="admin-body">
+<% if (admin) { %>
+<div class="admin-shell">
+  <aside class="admin-sidebar">
+    <a class="admin-logo" href="/admin"><img class="admin-logo-img" src="/img/ticketon-icon.jpeg" alt="Freedom Ticketon"> Freedom Ticketon <small>admin</small></a>
+    <nav class="admin-nav">
+      <a class="<%= active === 'dashboard' ? 'active' : '' %>" href="/admin">Панель управления</a>
+      <a class="<%= active === 'orders' ? 'active' : '' %>" href="/admin/orders">Заказы</a>
+      <a class="<%= active === 'events' ? 'active' : '' %>" href="/admin/events">События</a>
+      <a class="<%= active === 'venues' ? 'active' : '' %>" href="/admin/venues">Площадки</a>
+      <a class="<%= active === 'settings' ? 'active' : '' %>" href="/admin/settings">Настройки</a>
+    </nav>
+    <div class="admin-sidebar-foot">
+      <a href="/ru/" target="_blank">Открыть сайт &rarr;</a>
+      <form method="post" action="/admin/logout">
+        <input type="hidden" name="_csrf" value="<%= admin.csrf_token %>">
+        <button type="submit" class="admin-link-btn">Выйти</button>
+      </form>
+    </div>
+  </aside>
+  <main class="admin-main">
+    <header class="admin-topbar">
+      <h1><%= title %></h1>
+    </header>
+<% } %>

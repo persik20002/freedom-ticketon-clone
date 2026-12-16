@@ -1,0 +1,17 @@
+<%- include('partials/head') %>
+<section class="container narrow-page">
+  <h1><%= t('faq.title') %></h1>
+  <div class="faq-list">
+    <% for (let i = 1; i <= 8; i++) { %>
+    <details class="faq-item">
+      <summary><%= t('faq.q' + i) %></summary>
+      <p><%= t('faq.a' + i) %></p>
+    </details>
+    <% } %>
+  </div>
+  <div class="support-box">
+    <strong><%= t('contacts.support') %></strong>
+    <p><a href="tel:<%= settings.support_phone.replace(/[^+0-9]/g, '') %>"><%= settings.support_phone %></a> · <a href="mailto:<%= settings.support_email %>"><%= settings.support_email %></a></p>
+  </div>
+</section>
+<%- include('partials/footer') %>

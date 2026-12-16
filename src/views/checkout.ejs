@@ -1,0 +1,63 @@
+<%- include('partials/head') %>
+<div class="container steps">
+  <div class="step done">1. <%= t('checkout.steps.seats') %></div>
+  <div class="step active">2. <%= t('checkout.steps.details') %></div>
+  <div class="step">3. <%= t('checkout.steps.payment') %></div>
+  <div class="step">4. <%= t('checkout.steps.ticket') %></div>
+</div>
+<section class="container checkout-layout">
+  <div class="checkout-main">
+    <h1><%= t('checkout.title') %></h1>
+    <% if (error) { %><div class="alert alert-error"><%= error %></div><% } %>
+    <% if (!event || !seats.length) { %>
+      <p><%= t('checkout.noSeatsText') %></p>
+      <a class="btn btn-primary" href="<%= url('/') %>"><%= t('nav.allEvents') %></a>
+    <% } else { %>
+    <form method="post" action="<%= url('/checkout') %>" class="form-card" id="checkout-form">
+      <input type="hidden" name="event" value="<%= event.slug %>">
+      <input type="hidden" name="seats" value="<%= seatKeysParam %>">
+      <h2><%= t('checkout.buyerInfo') %></h2>
+      <div class="form-row">
+        <label for="name"><%= t('checkout.name') %></label>
+        <input id="name" name="name" type="text" required minlength="2" maxlength="120" value="<%= form.name %>" placeholder="<%= t('checkout.namePlaceholder') %>" autocomplete="name">
+      </div>
+      <div class="form-row">
+        <label for="phone"><%= t('checkout.phone') %></label>
+        <input id="phone" name="phone" type="tel" required minlength="10" maxlength="40" value="<%= form.phone %>" placeholder="<%= t('checkout.phonePlaceholder') %>" autocomplete="tel">
+      </div>
+      <div class="form-row">
+        <label for="email"><%= t('checkout.email') %></label>
+        <input id="email" name="email" type="email" required maxlength="120" value="<%= form.email %>" placeholder="<%= t('checkout.emailPlaceholder') %>" autocomplete="email">
+      </div>
+      <label class="checkbox-row">
+        <input type="checkbox" name="agree" value="on" required>
+        <span><%= t('checkout.agreePrefix') %> <a href="<%= url('/legal/offer') %>" target="_blank"><%= t('checkout.offer') %></a> <%= t('common.or') %> <a href="<%= url('/legal/privacy') %>" target="_blank"><%= t('checkout.privacy') %></a></span>
+      </label>
+      <button type="submit" class="btn btn-primary btn-block"><%= t('checkout.pay') %> &rarr;</button>
+      <p class="secure-note"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="5" y="11" width="14" height="9" rx="2"/><path d="M8 11V8a4 4 0 018 0v3"/></svg><%= t('checkout.secure') %> · <%= t('checkout.paymentNotice') %></p>
+    </form>
+    <% } %>
+  </div>
+  <aside class="order-card">
+    <% if (event) { %>
+    <h2><%= t('checkout.orderSummary') %></h2>
+    <div class="order-event">
+      <img src="<%= event.poster_path %>" alt="">
+      <div>
+        <strong><%= event.title %></strong>
+        <span><%= formatDate(event.starts_at) %></span>
+        <span><%= event.venue_name %>, <%= event.city_name %></span>
+      </div>
+    </div>
+    <ul class="order-seats">
+      <% seats.forEach(function(s){ %><li><span><%= t('event.row') %> <%= s.row_index %>, <%= t('event.seat') %> <%= s.seat_number %></span><strong><%= formatPrice(s.price_kzt) %></strong></li><% }); %>
+    </ul>
+    <div class="order-totals">
+      <div><span><%= t('checkout.subtotal') %></span><span><%= formatPrice(subtotal) %></span></div>
+      <div><span><%= t('checkout.serviceFee') %></span><span><%= formatPrice(fee) %></span></div>
+      <div class="total"><span><%= t('checkout.total') %></span><strong><%= formatPrice(total) %></strong></div>
+    </div>
+    <% } %>
+  </aside>
+</section>
+<%- include('partials/footer') %>

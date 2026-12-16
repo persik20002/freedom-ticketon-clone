@@ -1,0 +1,79 @@
+</main>
+<footer class="site-footer">
+  <div class="container trust-strip">
+    <div class="trust-item">
+      <span class="trust-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M12 3l7 3v5c0 4.5-3 8.5-7 10-4-1.5-7-5.5-7-10V6l7-3z"/><path d="M9 12l2 2 4-4"/></svg></span>
+      <div><strong><%= t('footer.trust1') %></strong><span><%= t('footer.trust2') %></span></div>
+    </div>
+    <div class="trust-item">
+      <span class="trust-icon"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 3l2.7 5.5 6 .9-4.3 4.2 1 6-5.4-2.8L6.6 19.6l1-6L3.3 9.4l6-.9L12 3z"/></svg></span>
+      <div><strong><%= t('footer.trust3') %></strong><span><%= t('footer.trust4') %></span></div>
+    </div>
+    <div class="trust-item">
+      <span class="trust-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="5" y="11" width="14" height="9" rx="2"/><path d="M8 11V8a4 4 0 018 0v3"/></svg></span>
+      <div><strong><%= t('footer.trust5') %></strong><span><%= t('footer.secure') %></span></div>
+    </div>
+    <div class="trust-item">
+      <span class="trust-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="9"/><path d="M8 12.5l2.5 2.5L16 9.5"/></svg></span>
+      <div><strong><%= t('footer.trust2') %></strong><span><%= t('footer.madeIn') %></span></div>
+    </div>
+  </div>
+  <div class="container footer-grid">
+    <div class="footer-col footer-about">
+      <a class="logo-footer" href="<%= url('/') %>" aria-label="Freedom Ticketon"><img src="/img/freedom-ticketon.webp" alt="Freedom Ticketon"></a>
+      <p><%= t('footer.aboutText') %></p>
+      <div class="trust-badges">
+        <span class="badge-chip">SSL 256-bit</span>
+        <span class="badge-chip">PCI DSS</span>
+        <span class="badge-chip">12+</span>
+      </div>
+    </div>
+    <div class="footer-col">
+      <h4><%= t('footer.links') %></h4>
+      <ul>
+        <li><a href="<%= url('/') %>"><%= t('nav.allEvents') %></a></li>
+        <li><a href="<%= url('/my') %>"><%= t('nav.myTickets') %></a></li>
+        <li><a href="<%= url('/faq') %>"><%= t('nav.faq') %></a></li>
+        <li><a href="<%= url('/contacts') %>"><%= t('nav.contacts') %></a></li>
+      </ul>
+    </div>
+    <div class="footer-col">
+      <h4><%= t('footer.legal') %></h4>
+      <ul>
+        <li><a href="<%= url('/legal/offer') %>"><%= t('footer.offer') %></a></li>
+        <li><a href="<%= url('/legal/privacy') %>"><%= t('footer.privacy') %></a></li>
+        <li><a href="<%= url('/legal/refund') %>"><%= t('footer.refund') %></a></li>
+        <li><a href="<%= url('/legal/reseller') %>"><%= t('footer.reseller') %></a></li>
+        <li><a href="<%= url('/legal/buyer-resale') %>"><%= t('footer.buyerResale') %></a></li>
+      </ul>
+    </div>
+    <div class="footer-col">
+      <h4><%= t('footer.contacts') %></h4>
+      <ul>
+        <li><a href="tel:<%= settings.support_phone.replace(/[^+0-9]/g, '') %>"><%= settings.support_phone %></a></li>
+        <li><a href="mailto:<%= settings.support_email %>"><%= settings.support_email %></a></li>
+        <li><%= t('contacts.workHours') %></li>
+        <li><%= t('footer.address') %></li>
+      </ul>
+    </div>
+  </div>
+  <div class="container payment-row">
+    <span class="payment-label"><%= t('footer.payments') %>:</span>
+    <span class="pay-badge pay-visa"><img src="/img/pay/visa.svg" alt="Visa"></span>
+    <span class="pay-badge pay-mc"><img src="/img/pay/mastercard.svg" alt="Mastercard"></span>
+    <span class="pay-badge pay-halyk"><img src="/img/pay/halyk.svg" alt="Halyk Bank"></span>
+    <span class="pay-badge pay-freedom"><img src="/img/pay/freedom.svg" alt="Freedom Bank"></span>
+    <span class="pay-badge pay-kaspi"><img src="/img/pay/kaspi.svg" alt="Kaspi.kz"></span>
+    <span class="pay-badge pay-apple"><img src="/img/pay/applepay.svg" alt="Apple Pay"></span>
+    <span class="pay-badge pay-google"><img src="/img/pay/googlepay.svg" alt="Google Pay"></span>
+    <span class="secure-note"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="5" y="11" width="14" height="9" rx="2"/><path d="M8 11V8a4 4 0 018 0v3"/></svg><%= t('footer.secure') %></span>
+  </div>
+  <div class="container footer-bottom">
+    <p>&copy; 2026 <%= siteName %>. <%= t('footer.rights') %> <%= t('footer.company') %> · <%= t('footer.bin') %> · <%= t('footer.address') %></p>
+    <p class="footer-legal-note"><%= t('site.tagline') %></p>
+  </div>
+</footer>
+<script src="/js/site.js"></script>
+<% if (typeof pageScript !== 'undefined' && pageScript) { %><script src="<%= pageScript %>"></script><% } %>
+</body>
+</html>

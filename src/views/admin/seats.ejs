@@ -1,0 +1,31 @@
+<%- include('partials/head') %>
+<div class="admin-toolbar">
+  <a class="btn btn-outline" href="/admin/events/<%= event.id %>">&larr; К событию</a>
+  <a class="btn btn-outline" href="/admin/events">К списку событий</a>
+  <a class="btn btn-outline" href="/ru/events/<%= event.slug %>" target="_blank">Открыть страницу события &rarr;</a>
+</div>
+<section class="admin-card">
+  <div class="admin-card-head">
+    <h2><%= event.title_ru %></h2>
+    <span class="muted">Клик по свободному месту — пометить «занято», по занятому — «свободно». Проданные и забронированные места не меняются.</span>
+  </div>
+  <div class="seat-legend">
+    <span class="legend-item"><i class="seat-dot seat-free"></i>Свободно: <strong><%= counts.free || 0 %></strong></span>
+    <span class="legend-item"><i class="seat-dot seat-blocked"></i>Занято: <strong><%= counts.blocked || 0 %></strong></span>
+    <span class="legend-item"><i class="seat-dot seat-held"></i>Бронь: <strong><%= counts.held || 0 %></strong></span>
+    <span class="legend-item"><i class="seat-dot seat-sold"></i>Продано: <strong><%= counts.sold || 0 %></strong></span>
+  </div>
+  <div class="seat-editor" data-event-id="<%= event.id %>">
+    <% rows.forEach(function(row){ %>
+    <div class="seat-row">
+      <span class="row-label"><%= row.label %></span>
+      <div class="seat-row-seats">
+        <% row.seats.forEach(function(seat){ %>
+        <button type="button" class="seat seat-admin seat-<%= seat.status %>" data-key="<%= seat.seat_key %>" data-status="<%= seat.status %>" title="<%= seat.seat_key %>"><%= seat.seat_number %></button>
+        <% }); %>
+      </div>
+    </div>
+    <% }); %>
+  </div>
+</section>
+<%- include('partials/footer', { pageScript: '/js/admin-seats.js' }) %>

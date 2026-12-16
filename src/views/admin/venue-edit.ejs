@@ -1,0 +1,41 @@
+<%- include('partials/head') %>
+<% if (error) { %><div class="alert alert-error"><%= error %></div><% } %>
+<% if (typeof query !== 'undefined' && query && query.error) { %><div class="alert alert-error"><%= query.error %></div><% } %>
+<form method="post" action="<%= venue ? '/admin/venues/' + venue.id : '/admin/venues' %>" class="admin-card">
+  <input type="hidden" name="_csrf" value="<%= admin.csrf_token %>">
+  <div class="form-grid">
+    <div class="form-row">
+      <label>Город</label>
+      <select name="city_id" required>
+        <% cities.forEach(function(c){ %><option value="<%= c.id %>" <%= venue && venue.city_id === c.id ? 'selected' : '' %>><%= c.name_ru %></option><% }); %>
+      </select>
+    </div>
+    <div class="form-row"><label>Название площадки</label><input type="text" name="name" required maxlength="200" value="<%= venue ? venue.name : '' %>"></div>
+    <div class="form-row"><label>Зал</label><input type="text" name="hall_name" required maxlength="120" value="<%= venue ? venue.hall_name : 'Большой зал' %>"></div>
+  </div>
+  <div class="form-row"><label>Адрес</label><input type="text" name="address" required maxlength="300" value="<%= venue ? venue.address : '' %>"></div>
+  <div class="form-grid">
+    <div class="form-row">
+      <label>Категории (код|RU|KK|EN|цена по умолчанию)</label>
+      <textarea name="categories" rows="6" required><%= categoriesText %></textarea>
+      <p class="muted">Например: <code>parter|Партер|Партер|Stalls|15000</code></p>
+    </div>
+    <div class="form-row">
+      <label>Ряды (название|мест|код категории)</label>
+      <textarea name="rows" rows="6" required><%= rowsText %></textarea>
+      <p class="muted">Например: <code>Ряд 1|14|parter</code>. Мест в ряду: 1–40, рядов: до 40.</p>
+    </div>
+  </div>
+  <div class="admin-actions">
+    <button type="submit" class="btn btn-primary">Сохранить площадку</button>
+    <a class="btn btn-outline" href="/admin/venues">К списку</a>
+  </div>
+</form>
+<% if (venue) { %>
+<form method="post" action="/admin/venues/<%= venue.id %>/delete" onsubmit="return confirm('Удалить площадку?')" class="admin-card">
+  <input type="hidden" name="_csrf" value="<%= admin.csrf_token %>">
+  <button type="submit" class="btn btn-danger">Удалить площадку</button>
+  <span class="muted">Удалить можно только площадку без событий.</span>
+</form>
+<% } %>
+<%- include('partials/footer') %>

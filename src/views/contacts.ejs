@@ -1,0 +1,22 @@
+<%- include('partials/head') %>
+<section class="container narrow-page">
+  <h1><%= t('contacts.title') %></h1>
+  <div class="contacts-grid">
+    <div class="form-card">
+      <h2><%= t('contacts.support') %></h2>
+      <p><strong><%= t('contacts.phone') %>:</strong> <a href="tel:<%= settings.support_phone.replace(/[^+0-9]/g, '') %>"><%= settings.support_phone %></a></p>
+      <p><strong><%= t('contacts.email') %>:</strong> <a href="mailto:<%= settings.support_email %>"><%= settings.support_email %></a></p>
+      <p><%= t('contacts.workHours') %></p>
+      <p><%= t('contacts.chat') %></p>
+    </div>
+    <div class="form-card">
+      <h2><%= t('contacts.legal') %></h2>
+      <p><strong><%= t('contacts.company') %>:</strong> ТОО «Ticketon Events» (Тикетон Евентс)</p>
+      <p><strong><%= t('contacts.bin') %>:</strong> 151040009124</p>
+      <p><strong><%= t('contacts.iik') %>:</strong> KZ07551A127018185KZT</p>
+      <p><strong><%= t('contacts.bank') %>:</strong> АО «Фридом Банк Казахстан» | БИК KSNVKZKA</p>
+      <p><strong><%= t('contacts.address') %>:</strong> Республика Казахстан, г. Алматы, проспект Жибек Жолы, 135, блок 1</p>
+    </div>
+  </div>
+</section>
+<%- include('partials/footer') %>

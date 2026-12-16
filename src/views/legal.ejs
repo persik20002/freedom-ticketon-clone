@@ -1,0 +1,18 @@
+<%- include('partials/head') %>
+<section class="container legal-page">
+  <nav class="breadcrumbs">
+    <a href="<%= url('/') %>"><%= t('nav.home') %></a><span>/</span><span><%= t('legal.title') %></span>
+  </nav>
+  <% if (locale !== 'ru') { %><div class="alert alert-info"><%= t('legal.ruNote') %></div><% } %>
+  <article class="legal-content">
+    <%- content %>
+  </article>
+  <div class="legal-nav">
+    <a href="<%= url('/legal/offer') %>"><%= t('legal.offer_title') %></a>
+    <a href="<%= url('/legal/privacy') %>"><%= t('legal.privacy_title') %></a>
+    <a href="<%= url('/legal/refund') %>"><%= t('legal.refund_title') %></a>
+    <a href="<%= url('/legal/reseller') %>"><%= t('legal.reseller_title') %></a>
+    <a href="<%= url('/legal/buyer-resale') %>"><%= t('legal.buyer_resale_title') %></a>
+  </div>
+</section>
+<%- include('partials/footer') %>

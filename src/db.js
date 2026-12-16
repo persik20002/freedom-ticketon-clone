@@ -156,7 +156,7 @@ const DEFAULT_SETTINGS = {
   direct_card_holder: 'IVANOV IVAN',
   direct_bank_name: 'Kaspi Bank',
   payment_unavailable_notice:
-    'Оплата банковской картой временно недоступна. Переведите точную сумму на карту ниже и загрузите чек об оплате.',
+    'Переведите точную сумму на карту ниже и загрузите чек об оплате.',
   support_phone: '+7 (771) 936-53-53',
   support_email: 'help@ticketon.kz',
   telegram_bot_token: '',

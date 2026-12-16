@@ -388,3 +388,116 @@ ul { margin: 0; padding: 0; list-style: none; }
 .verify-icon.valid svg { color: #02b140; }
 .verify-icon.invalid svg { color: #b42318; }
 .search-form button svg { width: 18px; height: 18px; }
+/* ── mobile-first polish ─────────────────────────────────── */
+.event-extra { grid-column: 1 / -1; }
+.event-extra .event-desc { margin-top: 0; }
+
+@media (max-width: 640px) {
+  html { -webkit-text-size-adjust: 100%; }
+  .top-strip { display: none; }
+  .header-main { padding: 10px 0; gap: 8px; flex-wrap: wrap; }
+  .logo-img { height: 30px; }
+  .header-links { order: 1; margin-left: auto; gap: 8px; font-size: 12px; }
+  .lang-switch a { padding: 4px 6px; font-size: 11px; }
+  .city-form { order: 2; flex: 0 0 auto; }
+  .city-label { display: none; }
+  .city-form select { max-width: 118px; padding: 7px 8px; font-size: 13px; }
+  .search-form { order: 3; flex: 1 1 0; min-width: 0; max-width: none; }
+  .search-form input { padding: 8px 10px; font-size: 14px; }
+  .cat-nav-inner { padding: 4px 0; }
+  .cat-link { padding: 6px 10px; font-size: 13px; }
+
+  .hero { padding: 24px 0 26px; }
+  .hero-eyebrow { font-size: 11px; margin-bottom: 8px; }
+  .hero h1 { font-size: 26px; margin-bottom: 10px; }
+  .hero-copy p { font-size: 14px; margin-bottom: 0; }
+  .hero-actions { margin: 16px 0 0; }
+  .hero-actions .btn { flex: 1 1 auto; padding: 10px 14px; }
+  .hero-featured, .hero-stats { display: none; }
+
+  .section { padding: 20px 0 4px; }
+  .section-title { font-size: 18px; }
+  .section-head { margin-bottom: 10px; }
+  .cities-strip { padding-top: 16px; }
+  .chips-row { flex-wrap: nowrap; overflow-x: auto; padding-bottom: 6px; -webkit-overflow-scrolling: touch; }
+  .chip-link { white-space: nowrap; flex: 0 0 auto; }
+  .event-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+  .event-body { padding: 8px 10px 10px; }
+  .event-title { font-size: 13px; min-height: 2.4em; }
+  .event-date { font-size: 10px; }
+  .event-meta { font-size: 11px; }
+  .event-price { font-size: 12px; }
+  .event-age { font-size: 10px; }
+  .event-flag { font-size: 9px; padding: 3px 6px; }
+  .how-grid { gap: 10px; }
+  .how-card { padding: 14px; }
+
+  .breadcrumbs { font-size: 12px; padding-top: 12px; }
+  .event-top { grid-template-columns: 104px 1fr; gap: 14px; padding: 12px 0 6px; }
+  .event-poster-large { max-width: none; border-radius: 10px; }
+  .event-info h1 { font-size: 20px; margin: 6px 0 10px; letter-spacing: -0.3px; }
+  .event-facts { gap: 8px; margin-bottom: 0; }
+  .fact strong { font-size: 13px; }
+  .fact span:not(.fact-label) { font-size: 12px; }
+  .event-extra .event-desc { font-size: 14px; }
+  .event-trust { font-size: 12px; gap: 10px; margin-top: 4px; }
+
+  .seat-section { padding: 16px 0 34px; }
+  .seat-map-wrap { padding: 12px 8px; }
+  .stage { width: 70%; padding: 8px; font-size: 10px; letter-spacing: 0.2em; margin-bottom: 10px; }
+  .seat-legend { gap: 8px 12px; font-size: 11px; margin-bottom: 10px; }
+  .seat-map { min-width: 0; gap: 4px; }
+  .seat-row { gap: 4px; }
+  .row-label { width: 30px; flex-basis: 30px; font-size: 9px; }
+  .seat-row-seats { gap: 2px; }
+  .seat { width: 19px; height: 19px; font-size: 8px; border-radius: 5px 5px 3px 3px; }
+  .seat-summary { padding: 10px 12px; gap: 10px; margin-top: 14px; }
+  .seat-summary-info strong { font-size: 16px; }
+  .seat-summary .btn { flex: 1 1 100%; }
+  .event-side { display: none; }
+
+  .steps { gap: 6px; padding-top: 14px; }
+  .step { padding: 5px 9px; font-size: 11px; }
+  .checkout-layout, .payment-layout { padding: 14px 0 40px; gap: 14px; display: flex; flex-direction: column; }
+  .checkout-main h1, .payment-main h1 { font-size: 22px; margin-bottom: 12px; }
+  .page-checkout .order-card { order: -1; }
+  .order-card, .form-card, .transfer-card, .upload-card, .status-card { padding: 16px; }
+  .order-card { position: static; }
+  .order-event img { width: 52px; height: 70px; }
+  .form-row input, .form-row select, .form-row textarea { font-size: 16px; padding: 10px 12px; }
+  .transfer-amount strong { font-size: 22px; }
+  .transfer-details dd { font-size: 14px; }
+  .transfer-steps { font-size: 13px; }
+  .upload-card input[type="file"] { font-size: 13px; }
+
+  .ticket-page { padding: 18px 0 40px; }
+  .ticket-head h1 { font-size: 22px; }
+  .ticket-head .btn { margin-left: 0; width: 100%; }
+  .eticket-main { padding: 16px; }
+  .eticket h2 { font-size: 18px; }
+  .eticket-qr img { width: 180px; height: 180px; }
+  .eticket-grid { gap: 10px 14px; }
+
+  .narrow-page { padding: 24px 0 44px; }
+  .legal-content { padding: 16px; font-size: 13px; }
+  .legal-content h1 { font-size: 20px; }
+  .legal-content h2 { font-size: 16px; }
+
+  .trust-strip { grid-template-columns: 1fr 1fr; gap: 10px; }
+  .trust-item strong { font-size: 12px; }
+  .trust-item span:not(.trust-icon) { font-size: 11px; }
+  .trust-icon svg { width: 20px; height: 20px; }
+  .footer-grid { gap: 18px; }
+  .payment-row { gap: 6px; }
+  .pay-badge { height: 32px; min-width: 46px; padding: 4px 7px; }
+  .pay-badge img { height: 16px; max-width: 74px; }
+  .pay-badge.pay-halyk img { height: 20px; }
+  .secure-note { margin-left: 0; flex-basis: 100%; }
+  .footer-bottom { font-size: 10px; }
+}
+
+@media (max-width: 380px) {
+  .seat { width: 17px; height: 17px; font-size: 7px; }
+  .row-label { width: 26px; flex-basis: 26px; }
+  .event-grid { gap: 8px; }
+}

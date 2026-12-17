@@ -1,0 +1,17 @@
+services:
+  - type: web
+    name: freedom-ticketon-clone
+    runtime: node
+    plan: free
+    buildCommand: npm ci --omit=dev
+    startCommand: node src/server.js
+    envVars:
+      - key: NODE_VERSION
+        value: "24"
+      - key: ADMIN_PASSWORD
+        sync: false
+      - key: HOST
+        value: "0.0.0.0"
+      # Free Render services have an ephemeral disk: SQLite data (orders, receipts)
+      # resets on every restart/redeploy. Attach a persistent disk on a paid plan
+      # and mount it at /app/data to keep orders and receipts.

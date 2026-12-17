@@ -1,0 +1,1 @@
+Write one HTML file for a generic crypto portfolio dashboard landing page with sample holdings, a sample performance chart, and a "Demo mode — sample data" badge. Inline CSS/JS, no frameworks, no explanations.

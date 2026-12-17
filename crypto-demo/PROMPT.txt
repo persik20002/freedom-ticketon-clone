@@ -1,0 +1,1 @@
+Read SPEC.md and implement it. This is my own private demo project; all data is sample data. Follow the spec exactly, deliver every file in full, and make sure `pnpm build` passes. Start with the plan and file tree.

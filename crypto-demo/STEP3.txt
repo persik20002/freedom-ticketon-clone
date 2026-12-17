@@ -1,1 +1,0 @@
-Add a demo deposit section with a placeholder USDT TRC-20 address and a locally generated QR code. Keep everything else unchanged. Output the full updated HTML file.

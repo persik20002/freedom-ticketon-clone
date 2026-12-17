@@ -1,1 +1,0 @@
-Read SPEC_MVP.md. First output only the plan and file tree. Stop and wait for my OK. Do not write files yet.

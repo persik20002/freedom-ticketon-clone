@@ -1,1 +1,0 @@
-Add a campaign countdown banner and a sample testimonials section to the existing page. Keep everything else unchanged. Output the full updated HTML file.

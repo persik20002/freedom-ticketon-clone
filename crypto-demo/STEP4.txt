@@ -1,1 +1,0 @@
-Change the hero headline to "Up to 30% monthly returns (illustrative, not a guarantee)", add a "Sample payouts today" ticker, and keep everything else unchanged. Output the full updated HTML file.

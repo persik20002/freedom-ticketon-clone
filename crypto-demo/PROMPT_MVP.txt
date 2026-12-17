@@ -1,1 +1,0 @@
-Read SPEC_MVP.md and implement it. This is my own private demo project; all data is sample data. Build only what is in SPEC_MVP.md, keep it small, deliver every file in full, and make sure `pnpm build` passes. Start with the plan and file tree, then write all files.

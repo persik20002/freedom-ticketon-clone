@@ -597,3 +597,40 @@ body, button, input, select, textarea { font-family: 'Inter', -apple-system, Bli
   .layout-concert .seat { width: 17px; height: 17px; }
   .seat-sector { padding: 8px 8px 10px; }
 }\n.seat-summary-line { display: flex; align-items: baseline; gap: 4px; }\n.seat-summary-line strong { font-size: 18px; }\n
+/* ── SVG hall schemes ───────────────────────────────────── */
+.seat-map-svg { width: 100%; height: auto; display: block; max-width: 1000px; margin: 0 auto; }
+.seat-map-svg .seat { cursor: pointer; }
+.seat-map-svg .seat circle { stroke: #fff; stroke-width: 1.5; transition: stroke-width 0.1s, stroke 0.1s; }
+.seat-map-svg .seat:hover circle { stroke: #164734; stroke-width: 2.5; }
+.seat-map-svg .seat.seat-unavailable { cursor: not-allowed; }
+.seat-map-svg .seat.seat-unavailable circle { fill: #d0d5dd; }
+.seat-map-svg .seat.seat-unavailable:hover circle { stroke: #fff; stroke-width: 1.5; }
+.seat-map-svg .seat.seat-selected circle { fill: #164734; stroke: #fff; stroke-width: 2.5; }
+.seat-map-svg .seat text { fill: #fff; font-size: 10px; font-weight: 700; text-anchor: middle; dominant-baseline: central; pointer-events: none; font-family: 'Inter', sans-serif; }\n.seat-map-svg .seat.seat-small text { font-size: 7px; }
+.seat-map-svg .seat.seat-unavailable text { fill: #98a2b3; }
+.seat-map-svg .seat.cat-parter_premium circle { fill: #02b140; }
+.seat-map-svg .seat.cat-parter circle { fill: #16a34a; }
+.seat-map-svg .seat.cat-balcony circle { fill: #2563eb; }
+.seat-map-svg .seat.cat-balcony2 circle { fill: #7c3aed; }
+.seat-map-svg .seat.cat-vip circle { fill: #d97706; }
+.seat-map-svg .seat.cat-standard circle { fill: #64748b; }
+.seat-map-svg .seat.cat-fan circle { fill: #0ea5e9; }
+.seat-map-svg .seat.cat-sector1 circle { fill: #2563eb; }
+.seat-map-svg .seat.cat-sector2 circle { fill: #16a34a; }
+.seat-map-svg .seat.cat-sector3 circle { fill: #d97706; }
+.seat-map-svg .seat.cat-sector4 circle { fill: #7c3aed; }
+.seat-map-svg .stage-shape, .seat-map-svg .screen-shape { fill: #1d2939; }
+.seat-map-svg .stage-label { fill: #fff; font-size: 15px; font-weight: 800; letter-spacing: 0.28em; text-anchor: middle; dominant-baseline: central; font-family: 'Inter', sans-serif; }
+.seat-map-svg .zone-label { fill: #475467; font-size: 12px; font-weight: 800; text-anchor: middle; dominant-baseline: central; letter-spacing: 0.08em; font-family: 'Inter', sans-serif; }
+.seat-map-svg .box-shape { fill: #f8fafc; stroke: #d0d5dd; stroke-width: 1.2; }
+.seat-map-svg .vip-box { fill: #fffaf0; stroke: #f5c26b; stroke-width: 1.5; }
+.seat-map-svg .table-circle { fill: #f2f4f7; stroke: #d0d5dd; stroke-width: 1.5; }
+.seat-map-svg .table-label { fill: #475467; font-size: 11px; font-weight: 800; text-anchor: middle; dominant-baseline: central; font-family: 'Inter', sans-serif; }
+.seat-map-svg .arena-shape { fill: #eaf7ee; stroke: #bfd8c8; stroke-width: 2; }
+.seat-map-svg .fan-zone-shape { fill: #f0f9ff; stroke: #7dd3fc; stroke-width: 1.5; stroke-dasharray: 6 4; }
+.seat-map-wrap { overflow-x: visible; }
+@media (max-width: 640px) {
+  .seat-map-svg .stage-label { font-size: 20px; }
+  .seat-map-svg .zone-label { font-size: 17px; }
+  .seat-map-svg .seat text { font-size: 11px; }
+}

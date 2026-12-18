@@ -63,7 +63,8 @@ const LAYOUTS = {
   },
   humour: {
     cats: { vip: 15000, parter: 10000, balcony: 6000 },
-    rows: Array.from({ length: 10 }, (_, i) => ({ sector: 'Зал', row: i + 1, label: 'Ряд ' + (i + 1), seats: 10, cat: i < 2 ? 'vip' : i < 6 ? 'parter' : 'balcony' })),
+    // 25 tables of 4 seats (bar/club style): first 5 tables VIP, next 10 parter, last 10 balcony
+    rows: Array.from({ length: 25 }, (_, t) => ({ sector: 'Стол ' + (t + 1), row: t + 1, label: 'Стол ' + (t + 1), seats: 4, cat: t < 5 ? 'vip' : t < 15 ? 'parter' : 'balcony' })),
   },
   sport: {
     cats: { sector1: 3000, sector2: 4000, sector3: 4000, sector4: 3000, vip: 8000 },

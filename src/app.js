@@ -12,6 +12,7 @@ const auth = require('./auth');
 const i18n = require('./i18n');
 const { notifyTelegram } = require('./notify');
 const { createCrocopayPaymentLink, verifyCrocopayWebhook } = require('./payments');
+const { renderSeatMapSvg } = require('./seatmap-svg');
 
 const LEGAL_DOCS = ['offer', 'privacy', 'refund', 'reseller', 'buyer-resale'];
 const LOCALE_RE = '(ru|kk|en)';
@@ -248,11 +249,23 @@ function createApp({ db, cfg = config, clock = () => new Date().toISOString() } 
       )
       .all(raw.id);
     const s = settings();
+    const sectors = groupSeats(seats);
+    const layoutType = raw.layout_type || 'standard';
+    const seatMapSvg = renderSeatMapSvg({
+      sectors,
+      layoutType,
+      labels: {
+        stage: i18n.t(locale, 'event.stage'),
+        arena: i18n.t(locale, 'event.arena'),
+        screen: i18n.t(locale, 'event.screen'),
+      },
+    });
     renderLocale(req, res, 'event', {
       title: event.title,
       event,
-      sectors: groupSeats(seats),
-      layoutType: raw.layout_type || 'standard',
+      sectors,
+      layoutType,
+      seatMapSvg,
       prices: eventPrices(raw.id, raw.venue_id, locale),
       feePerTicket: Math.max(0, Number.parseInt(s.service_fee_per_ticket, 10) || 0),
       categoryName: i18n.t(locale, 'categories.' + event.category),

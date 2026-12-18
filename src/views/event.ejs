@@ -51,7 +51,6 @@
   </div>
   <div class="seat-layout">
     <div class="seat-map-wrap">
-      <div class="stage"><%= t('event.stage') %></div>
       <div class="seat-legend">
         <% prices.forEach(function(p){ %><span class="legend-item"><i class="seat-dot cat-<%= p.code %>"></i><%= p.name %> — <%= formatPrice(p.price) %></span><% }); %>
         <span class="legend-item"><i class="seat-dot seat-blocked"></i><%= t('event.occupied') %></span>
@@ -61,24 +60,7 @@
         <input type="hidden" name="event" value="<%= event.slug %>">
         <input type="hidden" name="seats" id="seats-input" value="">
         <div class="seat-map layout-<%= layoutType %>" data-event-id="<%= event.id %>" data-locale="<%= locale %>" data-fee="<%= feePerTicket %>" data-max-text="<%= t('event.maxSeats') %>" data-row-label="<%= t('event.row') %>" data-seat-label="<%= t('event.seat') %>">
-          <div class="seat-sectors">
-            <% if (layoutType === 'sport') { %><div class="arena-center"><span><%= t('event.arena') %></span></div><% } %>
-            <% sectors.forEach(function(sector, sIdx){ %>
-            <div class="seat-sector <%= sector.name.indexOf('Ложа') >= 0 ? 'sector-box' : '' %> <%= sector.name === 'VIP' ? 'sector-vip' : '' %> <%= sector.name === 'Танцпол' ? 'sector-fan' : '' %> <%= sector.name.indexOf('Сектор') === 0 ? 'sector-arena sec-' + sIdx : '' %>" data-sector="<%= sector.name %>">
-              <div class="sector-title"><%= sector.name %></div>
-              <% sector.rows.forEach(function(row){ %>
-              <div class="seat-row">
-                <span class="row-label"><%= row.label %></span>
-                <div class="seat-row-seats">
-                  <% row.seats.forEach(function(seat){ %>
-                  <button type="button" class="seat cat-<%= seat.category_code %> <%= seat.status !== 'free' ? 'seat-unavailable' : '' %>" data-key="<%= seat.seat_key %>" data-sector="<%= sector.name %>" data-price="<%= seat.price_kzt %>" data-category="<%= seat.category_code %>" data-status="<%= seat.status %>" data-row="<%= row.index %>" data-seat="<%= seat.seat_number %>" aria-label="<%= sector.name %>, <%= t('event.row') %> <%= row.label %>, <%= t('event.seat') %> <%= seat.seat_number %>" <%= seat.status !== 'free' ? 'disabled' : '' %>><%= seat.seat_number %></button>
-                  <% }); %>
-                </div>
-              </div>
-              <% }); %>
-            </div>
-            <% }); %>
-          </div>
+          <%- seatMapSvg %>
         </div>
       </form>
       <div class="seat-summary" id="seat-summary">

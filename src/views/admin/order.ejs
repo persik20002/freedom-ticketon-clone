@@ -26,7 +26,7 @@
       </dl>
       <h3>Места</h3>
       <ul class="plain-list">
-        <% seats.forEach(function(s){ %><li>Ряд <%= s.row_index %>, место <%= s.seat_number %> — <%= s.category_code %> — <%= new Intl.NumberFormat('ru-RU').format(s.price_kzt) %> ₸</li><% }); %>
+        <% seats.forEach(function(s){ %><li><%= s.sector && s.sector !== 'Зал' ? s.sector + ', ' : '' %>Ряд <%= s.row_index %>, место <%= s.seat_number %> — <%= s.category_code %> — <%= new Intl.NumberFormat('ru-RU').format(s.price_kzt) %> ₸</li><% }); %>
       </ul>
       <% if (['pending_payment', 'awaiting_review'].includes(order.status)) { %>
       <div class="admin-actions">

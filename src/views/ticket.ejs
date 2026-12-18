@@ -25,7 +25,7 @@
           <div class="eticket-grid">
             <div><span><%= t('ticket.date') %></span><strong><%= formatDate(event.starts_at) %></strong></div>
             <div><span><%= t('ticket.venue') %></span><strong><%= event.venue_name %>, <%= event.hall_name %></strong><small><%= event.venue_address %> · <%= event.city_name %></small></div>
-            <div><span><%= t('ticket.row') %> / <%= t('ticket.seatNumber') %></span><strong><%= t('ticket.row') %> <%= ticket.seat ? ticket.seat.row_index : '' %>, <%= t('ticket.seatNumber') %> <%= ticket.seat ? ticket.seat.seat_number : '' %></strong></div>
+            <div><span><%= t('ticket.row') %> / <%= t('ticket.seatNumber') %></span><strong><%= ticket.seat && ticket.seat.sector && ticket.seat.sector !== 'Зал' ? ticket.seat.sector + ', ' : '' %><%= t('ticket.row') %> <%= ticket.seat ? ticket.seat.row_index : '' %>, <%= t('ticket.seatNumber') %> <%= ticket.seat ? ticket.seat.seat_number : '' %></strong></div>
             <div><span><%= t('ticket.category') %></span><strong><%= ticket.seat ? (catNames[ticket.seat.category_code] || ticket.seat.category_code) : '' %></strong></div>
             <div><span><%= t('ticket.buyer') %></span><strong><%= order.buyer_name %></strong></div>
             <div><span><%= t('ticket.order') %></span><strong><%= order.public_token.slice(0, 12) %>&hellip;</strong></div>

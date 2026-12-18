@@ -15,7 +15,7 @@
         <div><dt><%= t('ticket.event') %></dt><dd><%= ticket.title %></dd></div>
         <div><dt><%= t('ticket.date') %></dt><dd><%= formatDate(ticket.starts_at) %></dd></div>
         <div><dt><%= t('ticket.venue') %></dt><dd><%= ticket.venue_name %>, <%= ticket.hall_name %></dd></div>
-        <div><dt><%= t('ticket.seat') %></dt><dd><%= t('ticket.row') %> <%= seat.row_label %> / <%= t('ticket.seatNumber') %> <%= seat.seat_number %></dd></div>
+        <div><dt><%= t('ticket.seat') %></dt><dd><%= seat.sector && seat.sector !== 'Зал' ? seat.sector + ', ' : '' %><%= t('ticket.row') %> <%= seat.row_label %> / <%= t('ticket.seatNumber') %> <%= seat.seat_number %></dd></div>
         <div><dt><%= t('ticket.order') %></dt><dd><%= orderCode.slice(0, 12) %>&hellip;</dd></div>
       </dl>
     <% } %>

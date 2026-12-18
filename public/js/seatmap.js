@@ -31,7 +31,7 @@
     countEl.textContent = String(selected.size);
     totalEl.textContent = formatPrice(total);
     seatsEl.textContent = selected.size
-      ? '· ' + Array.from(selected.values()).map(function (s) { return rowLabel + ' ' + s.row + ', ' + seatLabel + ' ' + s.seat; }).join(', ')
+      ? '· ' + Array.from(selected.values()).map(function (s) { return (s.sector ? s.sector + ', ' : '') + rowLabel + ' ' + s.row + ', ' + seatLabel + ' ' + s.seat; }).join(', ')
       : '';
     button.disabled = selected.size === 0;
     map.querySelectorAll('.seat').forEach(function (b) {
@@ -54,7 +54,7 @@
         }
         return;
       }
-      selected.set(key, { price: b.dataset.price, row: b.dataset.row, seat: b.dataset.seat });
+      selected.set(key, { price: b.dataset.price, row: b.dataset.row, seat: b.dataset.seat, sector: b.dataset.sector || '' });
     }
     update();
   });

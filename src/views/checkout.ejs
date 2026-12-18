@@ -50,7 +50,7 @@
       </div>
     </div>
     <ul class="order-seats">
-      <% seats.forEach(function(s){ %><li><span><%= t('event.row') %> <%= s.row_index %>, <%= t('event.seat') %> <%= s.seat_number %></span><strong><%= formatPrice(s.price_kzt) %></strong></li><% }); %>
+      <% seats.forEach(function(s){ %><li><span><%= s.sector && s.sector !== 'Зал' ? s.sector + ', ' : '' %><%= t('event.row') %> <%= s.row_index %>, <%= t('event.seat') %> <%= s.seat_number %></span><strong><%= formatPrice(s.price_kzt) %></strong></li><% }); %>
     </ul>
     <div class="order-totals">
       <div><span><%= t('checkout.subtotal') %></span><span><%= formatPrice(subtotal) %></span></div>

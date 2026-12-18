@@ -95,14 +95,19 @@
       <span class="legend-item"><i class="seat-dot seat-held"></i>Бронь</span>
       <span class="legend-item"><i class="seat-dot seat-sold"></i>Продано</span>
     </div>
-    <% rows.forEach(function(row){ %>
-    <div class="seat-row">
-      <span class="row-label"><%= row.label %></span>
-      <div class="seat-row-seats">
-        <% row.seats.forEach(function(seat){ %>
-        <button type="button" class="seat seat-admin seat-<%= seat.status %>" data-key="<%= seat.seat_key %>" data-status="<%= seat.status %>" title="<%= seat.seat_key %>"><%= seat.seat_number %></button>
-        <% }); %>
+    <% sectors.forEach(function(sector){ %>
+    <div class="seat-sector-block">
+      <div class="sector-title"><%= sector.name %></div>
+      <% sector.rows.forEach(function(row){ %>
+      <div class="seat-row">
+        <span class="row-label"><%= row.label %></span>
+        <div class="seat-row-seats">
+          <% row.seats.forEach(function(seat){ %>
+          <button type="button" class="seat seat-admin seat-<%= seat.status %>" data-key="<%= seat.seat_key %>" data-status="<%= seat.status %>" title="<%= sector.name %> · <%= seat.seat_key %>"><%= seat.seat_number %></button>
+          <% }); %>
+        </div>
       </div>
+      <% }); %>
     </div>
     <% }); %>
   </div>

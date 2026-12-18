@@ -546,3 +546,54 @@ body, button, input, select, textarea { font-family: 'Inter', -apple-system, Bli
   .slider-prev { left: 4px; }
   .slider-next { right: 4px; }
 }
+/* ── per-category hall schemes (TicketON-style) ─────────── */
+.seat-map.layout-theatre, .seat-map.layout-cinema, .seat-map.layout-humour, .seat-map.layout-concert, .seat-map.layout-sport { min-width: 0; }
+.seat-sectors { display: flex; flex-direction: column; align-items: center; gap: 14px; width: 100%; }
+.seat-sector { border: 1px dashed #d0d5dd; border-radius: 12px; padding: 10px 12px 12px; background: #fcfcfd; max-width: 100%; }
+.sector-title { text-align: center; font-size: 11px; font-weight: 800; color: var(--muted); text-transform: uppercase; letter-spacing: 0.05em; margin-bottom: 8px; }
+.seat-sector .seat-row { margin-bottom: 4px; }
+.seat-sector .seat-row:last-child { margin-bottom: 0; }
+.sector-box .seat-row { justify-content: center; }
+.sector-box .row-label { display: none; }
+.sector-box .seat { width: 17px; height: 17px; font-size: 8px; }
+.sector-vip { border-color: #f5c26b; background: #fffaf0; }
+.sector-fan { border-color: #7dd3fc; background: #f0f9ff; }
+.sector-fan .seat { width: 14px; height: 14px; font-size: 7px; }
+.sector-fan .row-label { display: none; }
+.layout-theatre .seat-sectors { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 10px; align-items: start; }
+.layout-theatre .seat-sector[data-sector="Партер"], .layout-theatre .seat-sector[data-sector="VIP"] { grid-column: 1 / -1; }
+.layout-theatre .sector-box .seat { width: 16px; height: 16px; font-size: 7px; }
+.layout-cinema .seat { width: 22px; height: 22px; font-size: 10px; }
+.layout-humour .seat { width: 24px; height: 24px; font-size: 10px; }
+.layout-concert .seat { width: 22px; height: 22px; font-size: 10px; }
+.layout-concert .sector-fan .seat { width: 14px; height: 14px; }
+.layout-sport .seat-sectors { display: grid; grid-template-columns: minmax(0, 1fr) minmax(120px, 0.7fr) minmax(0, 1fr); grid-template-areas: ". s1 ." "s4 arena s2" ". s3 ."; gap: 10px; align-items: center; justify-items: center; }
+.layout-sport .arena-center { grid-area: arena; width: 100%; min-height: 120px; border-radius: 16px; border: 2px solid #bfd8c8; background: linear-gradient(135deg, #eaf7ee, #d6efe0); display: flex; align-items: center; justify-content: center; font-weight: 800; letter-spacing: 0.12em; color: #164734; font-size: 13px; }
+.layout-sport .sec-0 { grid-area: s1; }
+.layout-sport .sec-1 { grid-area: s2; }
+.layout-sport .sec-2 { grid-area: s3; }
+.layout-sport .sec-3 { grid-area: s4; }
+.layout-sport .seat-sector[data-sector="VIP"] { grid-column: 1 / -1; }
+.layout-sport .seat { width: 16px; height: 16px; font-size: 7px; }\n.layout-sport .row-label { width: 24px; flex-basis: 24px; }\n.layout-sport .seat-sector { padding: 6px; }\n.layout-sport .seat-row-seats { gap: 2px; }\n.layout-sport .seat-row { gap: 4px; }
+.seat-dot.cat-parter_premium, .seat.cat-parter_premium { background: #02b140; }
+.seat-dot.cat-parter, .seat.cat-parter { background: #16a34a; }
+.seat-dot.cat-balcony, .seat.cat-balcony { background: #2563eb; }
+.seat-dot.cat-balcony2, .seat.cat-balcony2 { background: #7c3aed; }
+.seat-dot.cat-vip, .seat.cat-vip { background: #d97706; }
+.seat-dot.cat-standard, .seat.cat-standard { background: #64748b; }
+.seat-dot.cat-fan, .seat.cat-fan { background: #0ea5e9; }
+.seat-dot.cat-sector1, .seat.cat-sector1 { background: #2563eb; }
+.seat-dot.cat-sector2, .seat.cat-sector2 { background: #16a34a; }
+.seat-dot.cat-sector3, .seat.cat-sector3 { background: #d97706; }
+.seat-dot.cat-sector4, .seat.cat-sector4 { background: #7c3aed; }
+
+@media (max-width: 640px) {
+  .layout-theatre .seat-sectors { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+  .layout-theatre .seat-sector[data-sector="Партер"], .layout-theatre .seat-sector[data-sector="VIP"] { grid-column: 1 / -1; }
+  .layout-sport .seat-sectors { display: flex; flex-direction: column; align-items: stretch; }
+  .layout-sport .arena-center { min-height: 70px; }
+  .layout-cinema .seat { width: 17px; height: 17px; font-size: 8px; }
+  .layout-humour .seat { width: 22px; height: 22px; }
+  .layout-concert .seat { width: 17px; height: 17px; }
+  .seat-sector { padding: 8px 8px 10px; }
+}\n.seat-summary-line { display: flex; align-items: baseline; gap: 4px; }\n.seat-summary-line strong { font-size: 18px; }\n

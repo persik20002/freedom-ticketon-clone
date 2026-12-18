@@ -33,16 +33,24 @@ function parseSeats(value) {
 }
 
 function groupSeats(seats) {
-  const rows = [];
-  let current = null;
+  const sectors = [];
+  const bySector = new Map();
   for (const seat of seats) {
-    if (!current || current.index !== seat.row_index) {
-      current = { index: seat.row_index, label: seat.row_label, seats: [] };
-      rows.push(current);
+    const sectorName = seat.sector || 'Зал';
+    let sector = bySector.get(sectorName);
+    if (!sector) {
+      sector = { name: sectorName, rows: [] };
+      bySector.set(sectorName, sector);
+      sectors.push(sector);
     }
-    current.seats.push(seat);
+    let row = sector.rows.find((r) => r.index === seat.row_index);
+    if (!row) {
+      row = { index: seat.row_index, label: seat.row_label, seats: [] };
+      sector.rows.push(row);
+    }
+    row.seats.push(seat);
   }
-  return rows;
+  return sectors;
 }
 
 function toAlmatyInput(iso) {
@@ -135,7 +143,7 @@ function createApp({ db, cfg = config, clock = () => new Date().toISOString() } 
   function getEventBySlug(slug) {
     return db
       .prepare(
-        `SELECT e.*, v.name AS venue_name, v.address AS venue_address, v.hall_name,
+        `SELECT e.*, v.name AS venue_name, v.address AS venue_address, v.hall_name, v.layout_type,
           c.slug AS city_slug, c.name_ru AS city_name_ru, c.name_kk AS city_name_kk, c.name_en AS city_name_en
          FROM events e JOIN venues v ON v.id = e.venue_id JOIN cities c ON c.id = e.city_id WHERE e.slug = ?`,
       )
@@ -145,7 +153,7 @@ function createApp({ db, cfg = config, clock = () => new Date().toISOString() } 
   function getEventById(id) {
     return db
       .prepare(
-        `SELECT e.*, v.name AS venue_name, v.address AS venue_address, v.hall_name,
+        `SELECT e.*, v.name AS venue_name, v.address AS venue_address, v.hall_name, v.layout_type,
           c.slug AS city_slug, c.name_ru AS city_name_ru, c.name_kk AS city_name_kk, c.name_en AS city_name_en
          FROM events e JOIN venues v ON v.id = e.venue_id JOIN cities c ON c.id = e.city_id WHERE e.id = ?`,
       )
@@ -236,14 +244,15 @@ function createApp({ db, cfg = config, clock = () => new Date().toISOString() } 
     const event = localizedEvent(raw, locale);
     const seats = db
       .prepare(
-        'SELECT seat_key, row_index, row_label, seat_number, category_code, price_kzt, status FROM event_seats WHERE event_id = ? ORDER BY row_index, seat_number',
+        'SELECT seat_key, sector, row_index, row_label, seat_number, category_code, price_kzt, status FROM event_seats WHERE event_id = ? ORDER BY row_index, seat_number',
       )
       .all(raw.id);
     const s = settings();
     renderLocale(req, res, 'event', {
       title: event.title,
       event,
-      rows: groupSeats(seats),
+      sectors: groupSeats(seats),
+      layoutType: raw.layout_type || 'standard',
       prices: eventPrices(raw.id, raw.venue_id, locale),
       feePerTicket: Math.max(0, Number.parseInt(s.service_fee_per_ticket, 10) || 0),
       categoryName: i18n.t(locale, 'categories.' + event.category),
@@ -558,7 +567,7 @@ function createApp({ db, cfg = config, clock = () => new Date().toISOString() } 
         `SELECT t.*, o.status AS order_status, o.public_token, o.buyer_name, e.title_ru, e.title_kk, e.title_en, e.starts_at,
            e.age_rating, e.duration, v.name AS venue_name, v.address AS venue_address,
            c.name_ru AS city_name_ru, c.name_kk AS city_name_kk, c.name_en AS city_name_en,
-           os.row_label, os.seat_number, os.category_code, os.price_kzt
+           os.sector, os.row_label, os.seat_number, os.category_code, os.price_kzt
          FROM tickets t JOIN orders o ON o.id = t.order_id JOIN events e ON e.id = o.event_id
          JOIN venues v ON v.id = e.venue_id JOIN cities c ON c.id = e.city_id
          JOIN order_seats os ON os.order_id = o.id AND os.seat_key = t.seat_key
@@ -570,7 +579,7 @@ function createApp({ db, cfg = config, clock = () => new Date().toISOString() } 
       title: i18n.t(locale, 'ticket.verifyTitle'),
       valid,
       ticket: valid ? localizedEvent(ticket, locale) : null,
-      seat: valid ? { row_label: ticket.row_label, seat_number: ticket.seat_number, category_code: ticket.category_code } : null,
+      seat: valid ? { sector: ticket.sector, row_label: ticket.row_label, seat_number: ticket.seat_number, category_code: ticket.category_code } : null,
       orderCode: valid ? ticket.public_token : '',
       bodyClass: 'page-verify',
     });
@@ -864,12 +873,12 @@ function createApp({ db, cfg = config, clock = () => new Date().toISOString() } 
   function generateEventSeats(eventId, venueId, prices, now) {
     const rows = db.prepare('SELECT * FROM hall_rows WHERE venue_id = ? ORDER BY row_index').all(venueId);
     const insertSeat = db.prepare(
-      `INSERT INTO event_seats (event_id, seat_key, row_index, row_label, seat_number, category_code, price_kzt, status, order_id, updated_at)
-       VALUES (?, ?, ?, ?, ?, ?, ?, 'free', NULL, ?)`,
+      `INSERT INTO event_seats (event_id, seat_key, sector, row_index, row_label, seat_number, category_code, price_kzt, status, order_id, updated_at)
+       VALUES (?, ?, ?, ?, ?, ?, ?, ?, 'free', NULL, ?)`,
     );
     for (const row of rows) {
       for (let n = 1; n <= row.seats; n += 1) {
-        insertSeat.run(eventId, `r${row.row_index}-s${n}`, row.row_index, row.row_label, n, row.category_code, prices[row.category_code] || 0, now);
+        insertSeat.run(eventId, `r${row.row_index}-s${n}`, row.sector || 'Зал', row.row_index, row.row_label, n, row.category_code, prices[row.category_code] || 0, now);
       }
     }
   }
@@ -1054,7 +1063,7 @@ function createApp({ db, cfg = config, clock = () => new Date().toISOString() } 
       prices[row.category_code] = row.price_kzt;
     }
     const seats = db
-      .prepare('SELECT seat_key, row_index, row_label, seat_number, category_code, price_kzt, status FROM event_seats WHERE event_id = ? ORDER BY row_index, seat_number')
+      .prepare('SELECT seat_key, sector, row_index, row_label, seat_number, category_code, price_kzt, status FROM event_seats WHERE event_id = ? ORDER BY row_index, seat_number')
       .all(event.id);
     res.render('admin/event-edit', {
       title: 'Событие: ' + event.title_ru,
@@ -1063,7 +1072,7 @@ function createApp({ db, cfg = config, clock = () => new Date().toISOString() } 
       cities: db.prepare('SELECT * FROM cities ORDER BY sort, id').all(),
       event,
       prices,
-      rows: groupSeats(seats),
+      sectors: groupSeats(seats),
       categories: i18n.categoryList('ru'),
       startsInput: toAlmatyInput(event.starts_at),
       error: '',
@@ -1075,7 +1084,7 @@ function createApp({ db, cfg = config, clock = () => new Date().toISOString() } 
     const event = db.prepare('SELECT * FROM events WHERE id = ?').get(Number(req.params.id));
     if (!event) return res.redirect('/admin/events');
     const seats = db
-      .prepare('SELECT seat_key, row_index, row_label, seat_number, category_code, price_kzt, status FROM event_seats WHERE event_id = ? ORDER BY row_index, seat_number')
+      .prepare('SELECT seat_key, sector, row_index, row_label, seat_number, category_code, price_kzt, status FROM event_seats WHERE event_id = ? ORDER BY row_index, seat_number')
       .all(event.id);
     const counts = seats.reduce((acc, s) => {
       acc[s.status] = (acc[s.status] || 0) + 1;
@@ -1085,7 +1094,7 @@ function createApp({ db, cfg = config, clock = () => new Date().toISOString() } 
       title: 'Занятость мест: ' + event.title_ru,
       admin: req.admin,
       event,
-      rows: groupSeats(seats),
+      sectors: groupSeats(seats),
       counts,
       active: 'events',
     });
@@ -1157,10 +1166,10 @@ function createApp({ db, cfg = config, clock = () => new Date().toISOString() } 
   });
 
   function venueTextareas(venue) {
-    if (!venue) return { categoriesText: 'parter|Партер|Партер|Stalls|15000\nbalcony|Балкон|Балкон|Balcony|9000', rowsText: 'Ряд 1|12|parter\nРяд 2|12|parter\nРяд 3|12|balcony' };
+    if (!venue) return { categoriesText: 'parter|Партер|Партер|Stalls|15000\nbalcony|Балкон|Балкон|Balcony|9000', rowsText: 'Зал|Ряд 1|12|parter\nЗал|Ряд 2|12|parter\nЗал|Ряд 3|12|balcony' };
     return {
       categoriesText: venue.categories.map((c) => `${c.code}|${c.name_ru}|${c.name_kk}|${c.name_en}|${c.default_price}`).join('\n'),
-      rowsText: venue.rows.map((r) => `${r.row_label}|${r.seats}|${r.category_code}`).join('\n'),
+      rowsText: venue.rows.map((r) => `${r.sector || 'Зал'}|${r.row_label}|${r.seats}|${r.category_code}`).join('\n'),
     };
   }
 
@@ -1204,15 +1213,25 @@ function createApp({ db, cfg = config, clock = () => new Date().toISOString() } 
       const text = line.trim();
       if (!text) continue;
       const parts = text.split('|').map((x) => x.trim());
-      if (parts.length < 3) throw new Error('Формат ряда: название|мест|код категории');
-      const seats = Number.parseInt(parts[1], 10);
+      let sector = 'Зал';
+      let label;
+      let seatsRaw;
+      let category;
+      if (parts.length >= 4) {
+        [sector, label, seatsRaw, category] = parts;
+      } else if (parts.length === 3) {
+        [label, seatsRaw, category] = parts;
+      } else {
+        throw new Error('Формат ряда: сектор|название|мест|код категории (или название|мест|код)');
+      }
+      const seats = Number.parseInt(seatsRaw, 10);
       if (!(seats >= 1 && seats <= 40)) throw new Error('Мест в ряду: от 1 до 40');
-      if (!codes.has(parts[2])) throw new Error('Неизвестная категория: ' + parts[2]);
+      if (!codes.has(category)) throw new Error('Неизвестная категория: ' + category);
       index += 1;
-      rows.push({ row_index: index, row_label: parts[0] || `Ряд ${index}`, seats, category_code: parts[2] });
+      rows.push({ sector: sector || 'Зал', row_index: index, row_label: label || `Ряд ${index}`, seats, category_code: category });
     }
     if (!rows.length) throw new Error('Добавьте хотя бы один ряд');
-    if (rows.length > 40) throw new Error('Слишком много рядов (максимум 40)');
+    if (rows.length > 80) throw new Error('Слишком много рядов (максимум 80)');
     return { cityId, name, address, hallName, categories, rows };
   }
 
@@ -1240,7 +1259,7 @@ function createApp({ db, cfg = config, clock = () => new Date().toISOString() } 
         db.prepare('INSERT INTO venue_categories (venue_id, code, name_ru, name_kk, name_en, default_price) VALUES (?, ?, ?, ?, ?, ?)').run(venueId, category.code, category.name_ru, category.name_kk, category.name_en, category.default_price);
       }
       for (const row of data.rows) {
-        db.prepare('INSERT INTO hall_rows (venue_id, row_index, row_label, seats, category_code) VALUES (?, ?, ?, ?, ?)').run(venueId, row.row_index, row.row_label, row.seats, row.category_code);
+        db.prepare('INSERT INTO hall_rows (venue_id, sector, row_index, row_label, seats, category_code) VALUES (?, ?, ?, ?, ?, ?)').run(venueId, row.sector || 'Зал', row.row_index, row.row_label, row.seats, row.category_code);
       }
       db.exec('COMMIT');
     } catch (error) {
@@ -1288,9 +1307,9 @@ function createApp({ db, cfg = config, clock = () => new Date().toISOString() } 
       return res.redirect(`/admin/venues/${id}?error=${encodeURIComponent(error.message)}`);
     }
     const oldCats = db.prepare('SELECT code FROM venue_categories WHERE venue_id = ? ORDER BY code').all(id).map((r) => r.code).join(',');
-    const oldRows = db.prepare('SELECT row_index, row_label, seats, category_code FROM hall_rows WHERE venue_id = ? ORDER BY row_index').all(id).map((r) => `${r.row_index}:${r.row_label}:${r.seats}:${r.category_code}`).join(',');
+    const oldRows = db.prepare('SELECT sector, row_index, row_label, seats, category_code FROM hall_rows WHERE venue_id = ? ORDER BY row_index').all(id).map((r) => `${r.sector}:${r.row_index}:${r.row_label}:${r.seats}:${r.category_code}`).join(',');
     const newCats = data.categories.map((c) => c.code).sort().join(',');
-    const newRows = data.rows.map((r) => `${r.row_index}:${r.row_label}:${r.seats}:${r.category_code}`).join(',');
+    const newRows = data.rows.map((r) => `${r.sector}:${r.row_index}:${r.row_label}:${r.seats}:${r.category_code}`).join(',');
     const structureChanged = oldCats !== newCats || oldRows !== newRows;
     if (structureChanged) {
       const orderCount = db
@@ -1309,7 +1328,7 @@ function createApp({ db, cfg = config, clock = () => new Date().toISOString() } 
       }
       db.prepare('DELETE FROM hall_rows WHERE venue_id = ?').run(id);
       for (const row of data.rows) {
-        db.prepare('INSERT INTO hall_rows (venue_id, row_index, row_label, seats, category_code) VALUES (?, ?, ?, ?, ?)').run(id, row.row_index, row.row_label, row.seats, row.category_code);
+        db.prepare('INSERT INTO hall_rows (venue_id, sector, row_index, row_label, seats, category_code) VALUES (?, ?, ?, ?, ?, ?)').run(id, row.sector || 'Зал', row.row_index, row.row_label, row.seats, row.category_code);
       }
       syncVenueEvents(id, nowIso(), structureChanged);
       db.exec('COMMIT');

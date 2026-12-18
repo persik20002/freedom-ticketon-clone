@@ -23,6 +23,7 @@ CREATE TABLE IF NOT EXISTS venues (
   name TEXT NOT NULL,
   address TEXT NOT NULL,
   hall_name TEXT NOT NULL,
+  layout_type TEXT NOT NULL DEFAULT 'standard',
   created_at TEXT NOT NULL
 );
 CREATE TABLE IF NOT EXISTS venue_categories (
@@ -38,6 +39,7 @@ CREATE TABLE IF NOT EXISTS venue_categories (
 CREATE TABLE IF NOT EXISTS hall_rows (
   id INTEGER PRIMARY KEY AUTOINCREMENT,
   venue_id INTEGER NOT NULL REFERENCES venues(id) ON DELETE CASCADE,
+  sector TEXT NOT NULL DEFAULT 'Зал',
   row_index INTEGER NOT NULL,
   row_label TEXT NOT NULL,
   seats INTEGER NOT NULL,
@@ -72,6 +74,7 @@ CREATE TABLE IF NOT EXISTS event_prices (
 CREATE TABLE IF NOT EXISTS event_seats (
   event_id INTEGER NOT NULL REFERENCES events(id) ON DELETE CASCADE,
   seat_key TEXT NOT NULL,
+  sector TEXT NOT NULL DEFAULT 'Зал',
   row_index INTEGER NOT NULL,
   row_label TEXT NOT NULL,
   seat_number INTEGER NOT NULL,
@@ -108,6 +111,7 @@ CREATE TABLE IF NOT EXISTS order_seats (
   order_id INTEGER NOT NULL REFERENCES orders(id) ON DELETE CASCADE,
   event_id INTEGER NOT NULL,
   seat_key TEXT NOT NULL,
+  sector TEXT NOT NULL DEFAULT 'Зал',
   row_index INTEGER NOT NULL,
   row_label TEXT NOT NULL,
   seat_number INTEGER NOT NULL,
@@ -172,6 +176,11 @@ const DEFAULT_SETTINGS = {
   admin_password_hash: '',
 };
 
+function ensureColumn(db, table, column, ddl) {
+  const columns = db.prepare(`PRAGMA table_info(${table})`).all().map((c) => c.name);
+  if (!columns.includes(column)) db.exec(`ALTER TABLE ${table} ADD COLUMN ${ddl}`);
+}
+
 function openDb(dbPath) {
   fs.mkdirSync(path.dirname(dbPath), { recursive: true });
   const db = new DatabaseSync(dbPath);
@@ -179,6 +188,10 @@ function openDb(dbPath) {
   db.exec('PRAGMA foreign_keys = ON;');
   db.exec('PRAGMA busy_timeout = 5000;');
   db.exec(SCHEMA);
+  ensureColumn(db, 'venues', 'layout_type', "layout_type TEXT NOT NULL DEFAULT 'standard'");
+  ensureColumn(db, 'hall_rows', 'sector', "sector TEXT NOT NULL DEFAULT 'Зал'");
+  ensureColumn(db, 'event_seats', 'sector', "sector TEXT NOT NULL DEFAULT 'Зал'");
+  ensureColumn(db, 'order_seats', 'sector', "sector TEXT NOT NULL DEFAULT 'Зал'");
   return db;
 }
 

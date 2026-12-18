@@ -103,8 +103,8 @@ function createOrder(db, { eventId, seatKeys, buyer, locale, settings, nowIso = 
         .run(orderId, nowIso, eventId, row.seat_key);
       if (update.changes !== 1) throw new ConflictError([row.seat_key]);
       db.prepare(
-        'INSERT INTO order_seats (order_id, event_id, seat_key, row_index, row_label, seat_number, category_code, price_kzt) VALUES (?, ?, ?, ?, ?, ?, ?, ?)',
-      ).run(orderId, eventId, row.seat_key, row.row_index, row.row_label, row.seat_number, row.category_code, row.price_kzt);
+        'INSERT INTO order_seats (order_id, event_id, seat_key, sector, row_index, row_label, seat_number, category_code, price_kzt) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)',
+      ).run(orderId, eventId, row.seat_key, row.sector || 'Зал', row.row_index, row.row_label, row.seat_number, row.category_code, row.price_kzt);
     }
     audit(db, 'order_created', { orderId, details: { eventId, seats: keys, total } });
     return db.prepare('SELECT * FROM orders WHERE id = ?').get(orderId);

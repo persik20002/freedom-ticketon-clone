@@ -54,7 +54,7 @@ test('changing event venue regenerates seats and prices', async (t) => {
     status: 'published',
     price_parter: '10000',
     price_balcony: '7000',
-    price_gallery: '5000',
+    price_fan: '5000',
   });
   const res = await fetch(`${app.base}/admin/events/1`, {
     method: 'POST',
@@ -70,9 +70,9 @@ test('changing event venue regenerates seats and prices', async (t) => {
   assert.notEqual(newSeats, oldSeats);
   assert.equal(newSeats, expected);
   assert.equal(app.db.prepare('SELECT venue_id FROM events WHERE id = 1').get().venue_id, 1);
-  const gallery = app.db.prepare("SELECT price_kzt FROM event_prices WHERE event_id = 1 AND category_code = 'gallery'").get();
-  assert.equal(gallery.price_kzt, 5000);
-  assert.equal(app.db.prepare("SELECT COUNT(*) AS c FROM event_seats WHERE event_id = 1 AND category_code = 'gallery'").get().c > 0, true);
+  const fan = app.db.prepare("SELECT price_kzt FROM event_prices WHERE event_id = 1 AND category_code = 'fan'").get();
+  assert.equal(fan.price_kzt, 5000);
+  assert.equal(app.db.prepare("SELECT COUNT(*) AS c FROM event_seats WHERE event_id = 1 AND category_code = 'fan'").get().c > 0, true);
   assert.equal(app.db.prepare('SELECT COUNT(*) AS c FROM event_seats WHERE event_id = 1 AND category_code = ?').get('parter').c > 0, true);
 });
 

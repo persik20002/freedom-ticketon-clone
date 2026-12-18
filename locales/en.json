@@ -24,9 +24,13 @@
     "show": "Shows",
     "kids": "Kids",
     "cinema": "Cinema",
-    "masterclass": "Workshops"
+    "masterclass": "Workshops",
+    "humour": "Humour"
   },
   "home": {
+    "afishaTitle": "Kazakhstan events",
+    "prev": "Previous",
+    "next": "Next",
     "heroTitle": "The best events in Kazakhstan — in one place",
     "heroSubtitle": "Concerts, theatre, stand-up, sport and shows. Pick an event, choose your seat and get an e-ticket instantly.",
     "heroCta": "Browse events",

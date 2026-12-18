@@ -204,7 +204,8 @@ function createApp({ db, cfg = config, clock = () => new Date().toISOString() } 
     }
     sql += ' ORDER BY e.featured DESC, e.starts_at ASC LIMIT 100';
     const events = db.prepare(sql).all(...params);
-    const featured = db.prepare(baseSelect + ' AND e.featured = 1 ORDER BY e.starts_at ASC LIMIT 3').all(now);
+    const featured = db.prepare(baseSelect + ' AND e.featured = 1 ORDER BY e.starts_at ASC LIMIT 6').all(now);
+    const sliderEvents = [...featured, ...events.filter((e) => !featured.some((f) => f.id === e.id))].slice(0, 9);
     const cityCounts = db
       .prepare(
         `SELECT c.slug, c.name_${locale} AS name, COUNT(e.id) AS cnt FROM cities c
@@ -216,8 +217,10 @@ function createApp({ db, cfg = config, clock = () => new Date().toISOString() } 
       title: '',
       events,
       featured,
+      sliderEvents,
       cityCounts,
       filters: { city: citySlug, cat, q },
+      pageScript: '/js/slider.js',
       bodyClass: 'page-home',
     });
   });

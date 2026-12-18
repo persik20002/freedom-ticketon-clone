@@ -69,7 +69,7 @@ function formatPrice(value) {
 }
 
 function categoryList(locale) {
-  const ids = ['concerts', 'theatre', 'standup', 'sport', 'show', 'kids', 'cinema', 'masterclass'];
+  const ids = ['cinema', 'theatre', 'concerts', 'humour', 'sport'];
   return ids.map((id) => ({
     id,
     name: lookup(locale, `categories.${id}`),

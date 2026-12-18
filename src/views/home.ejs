@@ -1,34 +1,24 @@
 <%- include('partials/head') %>
-<section class="hero">
-  <div class="container hero-inner">
-    <div class="hero-copy">
-      <span class="hero-eyebrow"><%= t('site.tagline') %></span>
-      <h1><%= t('home.heroTitle') %></h1>
-      <p><%= t('home.heroSubtitle') %></p>
-      <div class="hero-actions">
-        <a class="btn btn-primary" href="#events"><%= t('home.heroCta') %></a>
-        <a class="btn btn-ghost" href="<%= url('/faq') %>"><%= t('nav.help') %></a>
+<section class="afisha-section">
+  <div class="container">
+    <h1 class="afisha-title"><%= t('home.afishaTitle') %></h1>
+    <div class="slider" data-slider>
+      <button type="button" class="slider-arrow slider-prev" aria-label="<%= t('home.prev') %>"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"/></svg></button>
+      <div class="slider-track" data-slider-track>
+        <% sliderEvents.forEach(function(ev){ %>
+        <a class="slide" href="<%= url('/events/' + ev.slug) %>">
+          <img class="slide-img" src="<%= ev.poster_path %>" alt="<%= ev['title_' + locale] || ev.title_ru %>" loading="lazy">
+          <div class="slide-shade"></div>
+          <div class="slide-body">
+            <h3><%= ev['title_' + locale] || ev.title_ru %></h3>
+            <p><%= formatDate(ev.starts_at) %> · <%= ev.venue_name %></p>
+            <span class="btn btn-primary slide-btn"><%= t('home.buy') %></span>
+          </div>
+        </a>
+        <% }); %>
       </div>
-      <div class="hero-stats">
-        <div><strong>20M+</strong><span><%= t('home.trust1') %></span></div>
-        <div><strong>3000+</strong><span><%= t('home.trust2') %></span></div>
-        <div><strong>12</strong><span><%= t('home.trust3') %></span></div>
-      </div>
+      <button type="button" class="slider-arrow slider-next" aria-label="<%= t('home.next') %>"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M9 5l7 7-7 7"/></svg></button>
     </div>
-    <% if (featured.length) { %>
-    <div class="hero-featured">
-      <% featured.slice(0, 2).forEach(function(ev){ %>
-      <a class="hero-card" href="<%= url('/events/' + ev.slug) %>">
-        <img src="<%= ev.poster_path %>" alt="<%= ev['title_' + locale] || ev.title_ru %>" loading="lazy">
-        <div class="hero-card-body">
-          <span class="chip"><%= t('home.featured') %></span>
-          <h3><%= ev['title_' + locale] || ev.title_ru %></h3>
-          <p><%= formatDate(ev.starts_at) %> · <%= ev.venue_name %></p>
-        </div>
-      </a>
-      <% }); %>
-    </div>
-    <% } %>
   </div>
 </section>
 
@@ -41,18 +31,6 @@
     <% }); %>
   </div>
 </section>
-
-<% if (featured.length) { %>
-<section class="container section">
-  <div class="section-head">
-    <h2 class="section-title"><%= t('home.popular') %></h2>
-    <a class="section-link" href="#events"><%= t('nav.allEvents') %> &rarr;</a>
-  </div>
-  <div class="event-grid">
-    <% featured.forEach(function(ev){ %><%- include('partials/event-card', { ev: ev }) %><% }); %>
-  </div>
-</section>
-<% } %>
 
 <section class="container section" id="events">
   <div class="section-head">

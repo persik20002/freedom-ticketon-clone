@@ -10,12 +10,6 @@
 </head>
 <body class="<%= typeof bodyClass !== 'undefined' ? bodyClass : '' %>">
 <header class="site-header">
-  <div class="top-strip">
-    <div class="container top-strip-inner">
-      <span><%= t('site.tagline') %></span>
-      <span><%= t('contacts.workHours') %> · <%= settings.support_phone %></span>
-    </div>
-  </div>
   <div class="container header-main">
     <a class="logo" href="<%= url('/') %>" aria-label="Freedom Ticketon">
       <img class="logo-img" src="/img/freedom-ticketon.webp" alt="Freedom Ticketon">

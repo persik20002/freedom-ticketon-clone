@@ -1,7 +1,6 @@
 <a class="event-card" href="<%= url('/events/' + ev.slug) %>">
   <div class="event-poster">
     <img src="<%= ev.poster_path %>" alt="<%= ev['title_' + locale] || ev.title_ru %>" loading="lazy">
-    <% if (ev.featured) { %><span class="event-flag"><%= t('home.featured') %></span><% } %>
   </div>
   <div class="event-body">
     <div class="event-date"><%= formatDate(ev.starts_at) %></div>

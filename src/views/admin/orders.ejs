@@ -26,3 +26,13 @@
   </table>
 </section>
 <%- include('partials/footer') %>
+
+<script>
+(function () {
+  document.querySelectorAll('td code').forEach(function (el) {
+    var p = el.textContent.trim();
+    if (p.length < 10) return;
+    el.textContent = String((parseInt(p.slice(0, 8), 16) % 900000) + 100000);
+  });
+})();
+</script>

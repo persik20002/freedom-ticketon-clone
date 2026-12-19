@@ -102,6 +102,7 @@ function createApp({ db, cfg = config, clock = () => new Date().toISOString() } 
   app.use('/css', express.static(path.join(cfg.ROOT, 'public', 'css')));
   app.use('/js', express.static(path.join(cfg.ROOT, 'public', 'js')));
   app.use('/img', express.static(path.join(cfg.ROOT, 'public', 'img')));
+  app.use('/fonts', express.static(path.join(cfg.ROOT, 'public', 'fonts')));
 
   const nowIso = () => clock();
   const settings = () => getSettings(db);
@@ -129,6 +130,7 @@ function createApp({ db, cfg = config, clock = () => new Date().toISOString() } 
       url: (p) => '/' + locale + (p === '/' ? '/' : p),
       switchUrl: (l) => '/' + l + pathNoLocale + qs,
       formatDate: (iso, withTime = true) => i18n.formatDate(iso, locale, withTime),
+      formatDateLong: (iso) => i18n.formatDateLong(iso, locale),
       formatPrice: (v) => i18n.formatPrice(v),
       currentPath: req.path,
       query: req.query || {},
@@ -249,6 +251,9 @@ function createApp({ db, cfg = config, clock = () => new Date().toISOString() } 
       )
       .all(raw.id);
     const s = settings();
+    const prices = eventPrices(raw.id, raw.venue_id, locale);
+    const minPrice = prices.length ? Math.min(...prices.map((p) => p.price)) : 0;
+    const dateLong = i18n.formatDateLong(raw.starts_at, locale);
     const sectors = groupSeats(seats);
     const layoutType = raw.layout_type || 'standard';
     const seatMapSvg = renderSeatMapSvg({
@@ -266,7 +271,9 @@ function createApp({ db, cfg = config, clock = () => new Date().toISOString() } 
       sectors,
       layoutType,
       seatMapSvg,
-      prices: eventPrices(raw.id, raw.venue_id, locale),
+      prices,
+      minPrice,
+      dateLong,
       feePerTicket: Math.max(0, Number.parseInt(s.service_fee_per_ticket, 10) || 0),
       categoryName: i18n.t(locale, 'categories.' + event.category),
       isPast,

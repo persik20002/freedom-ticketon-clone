@@ -39,48 +39,63 @@
 </section>
 
 <% if (isPast) { %>
-<section class="container seat-section" id="seats">
-  <div class="alert alert-info"><%= t('event.past') %></div>
-  <a class="btn btn-primary" href="<%= url('/') %>"><%= t('event.backToEvents') %></a>
+<section class="container event-buy-section">
+  <div class="event-buy-card">
+    <div class="event-buy-date">
+      <span class="event-buy-date-main"><%= dateLong %></span>
+      <span class="event-buy-venue"><%= event.venue_name %>, <%= event.hall_name %> · <%= event.venue_address %></span>
+      <div class="alert alert-info"><%= t('event.past') %></div>
+    </div>
+    <a class="btn btn-primary btn-buy-open" href="<%= url('/') %>"><%= t('event.backToEvents') %></a>
+  </div>
 </section>
 <% } else { %>
-<section class="container seat-section" id="seats">
-  <div class="section-head">
-    <h2 class="section-title"><%= t('event.hall') %></h2>
-    <span class="muted"><%= t('event.holdNote') %></span>
+<section class="container event-buy-section" id="seats">
+  <div class="event-buy-card">
+    <div class="event-buy-date">
+      <span class="event-buy-date-main"><%= dateLong %></span>
+      <span class="event-buy-date-time"><%= formatDate(event.starts_at) %></span>
+      <span class="event-buy-venue"><%= event.venue_name %>, <%= event.hall_name %> · <%= event.venue_address %></span>
+    </div>
+    <button type="button" class="btn btn-primary btn-buy-open" id="open-seat-modal"><%= t('event.priceFrom') %> <%= formatPrice(minPrice) %></button>
   </div>
-  <div class="seat-layout">
-    <div class="seat-map-wrap">
-      <div class="seat-legend">
-        <% prices.forEach(function(p){ %><span class="legend-item"><i class="seat-dot cat-<%= p.code %>"></i><%= p.name %> — <%= formatPrice(p.price) %></span><% }); %>
-        <span class="legend-item"><i class="seat-dot seat-blocked"></i><%= t('event.occupied') %></span>
-        <span class="legend-item"><i class="seat-dot seat-selected"></i><%= t('event.selected') %></span>
+</section>
+
+<div class="seat-modal" id="seat-modal" role="dialog" aria-modal="true" aria-labelledby="seat-modal-title" hidden>
+  <div class="seat-modal-panel">
+    <header class="seat-modal-head">
+      <button type="button" class="seat-modal-back" id="seat-modal-back" aria-label="<%= t('event.back') %>">
+        <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"/></svg>
+      </button>
+      <div class="seat-modal-title">
+        <h2 id="seat-modal-title"><%= event.title %></h2>
+        <span><%= event.venue_name %>, <%= event.hall_name %> · <%= formatDate(event.starts_at) %></span>
       </div>
+    </header>
+    <div class="seat-modal-legend">
+      <% prices.forEach(function(p){ %><span class="legend-pill" data-cat="<%= p.code %>" data-cat-name="<%= p.name %>" title="<%= p.name %>"><i class="seat-dot cat-<%= p.code %>"></i><%= formatPrice(p.price) %></span><% }); %>
+      <span class="legend-pill legend-pill-muted"><i class="seat-dot seat-blocked"></i><%= t('event.occupied') %></span>
+    </div>
+    <p class="seat-modal-scroll-hint"><%= t('event.swipeHint') %></p>
+    <div class="seat-modal-body">
       <form id="seat-form" method="get" action="<%= url('/checkout') %>" class="seat-form">
         <input type="hidden" name="event" value="<%= event.slug %>">
         <input type="hidden" name="seats" id="seats-input" value="">
-        <div class="seat-map layout-<%= layoutType %>" data-event-id="<%= event.id %>" data-locale="<%= locale %>" data-fee="<%= feePerTicket %>" data-max-text="<%= t('event.maxSeats') %>" data-row-label="<%= t('event.row') %>" data-seat-label="<%= t('event.seat') %>">
+        <div class="seat-map layout-<%= layoutType %>" data-event-id="<%= event.id %>" data-locale="<%= locale %>" data-fee="<%= feePerTicket %>" data-fee-short="<%= t('event.feeShort') %>" data-max-text="<%= t('event.maxSeats') %>" data-row-label="<%= t('event.row') %>" data-seat-label="<%= t('event.seat') %>">
           <%- seatMapSvg %>
         </div>
       </form>
-      <div class="seat-summary" id="seat-summary">
-        <div class="seat-summary-info">
-          <div class="seat-summary-line"><span id="selected-count">0</span> · <strong id="selected-total">0 ₸</strong></div>
-          <span class="seat-summary-note" id="selected-seats"></span>
-        </div>
-        <button type="button" class="btn btn-primary" id="seat-checkout-btn" disabled><%= t('event.checkout') %></button>
-      </div>
-      <p class="seat-hint" id="seat-hint"><%= t('event.maxSeats') %>. <%= t('event.holdNote') %></p>
     </div>
-    <aside class="event-side">
-      <h3><%= t('event.legend') %></h3>
-      <ul class="price-list">
-        <% prices.forEach(function(p){ %><li><span><i class="seat-dot cat-<%= p.code %>"></i> <%= p.name %></span><strong><%= formatPrice(p.price) %></strong></li><% }); %>
-      </ul>
-      <div class="side-note"><%= t('event.serviceFee') %>: <%= formatPrice(feePerTicket) %></div>
-      <a class="btn btn-outline" href="<%= url('/') %>"><%= t('event.backToEvents') %></a>
-    </aside>
+    <div class="seat-sheet" id="seat-sheet" hidden>
+      <div class="seat-sheet-total" id="seat-sheet-total">0 ₸</div>
+      <div class="seat-sheet-breakdown" id="seat-sheet-breakdown"></div>
+      <div class="seat-sheet-limit"><%= t('event.maxSeats') %></div>
+      <div class="seat-sheet-note" id="seat-sheet-note" hidden></div>
+      <div class="seat-sheet-list" id="seat-sheet-list"></div>
+      <button type="button" class="seat-sheet-freedom" id="seat-sheet-freedom"><span id="freedom-total"></span><small><%= t('event.freedomLabel') %></small></button>
+      <button type="button" class="seat-sheet-buy" id="seat-checkout-btn" disabled><span id="selected-total">0 ₸</span><span><%= t('event.buyShort') %></span></button>
+    </div>
   </div>
-</section>
+</div>
 <% } %>
 <%- include('partials/footer') %>

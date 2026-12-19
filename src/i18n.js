@@ -64,6 +64,17 @@ function formatDate(iso, locale, withTime = true) {
   }
 }
 
+function formatDateLong(iso, locale) {
+  const date = new Date(iso);
+  if (Number.isNaN(date.getTime())) return '';
+  const options = { timeZone: 'Asia/Almaty', day: 'numeric', month: 'long', weekday: 'long' };
+  try {
+    return new Intl.DateTimeFormat(INTL_LOCALE[locale] || 'ru-RU', options).format(date);
+  } catch {
+    return new Intl.DateTimeFormat('ru-RU', options).format(date);
+  }
+}
+
 function formatPrice(value) {
   return `${new Intl.NumberFormat('ru-RU').format(Number(value) || 0)} ₸`;
 }
@@ -76,4 +87,4 @@ function categoryList(locale) {
   }));
 }
 
-module.exports = { LOCALES, dictionaries, t, formatDate, formatPrice, categoryList };
+module.exports = { LOCALES, dictionaries, t, formatDate, formatDateLong, formatPrice, categoryList };

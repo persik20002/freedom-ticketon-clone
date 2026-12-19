@@ -93,7 +93,12 @@
     "price": "Price",
     "notFound": "Event not found",
     "notFoundText": "The event may have ended or the link is incorrect.",
-    "past": "This event has already taken place"
+    "past": "This event has already taken place",
+    "buyShort": "Buy",
+    "feeShort": "Freedom Afisha fee",
+    "freedomLabel": "with Freedom",
+    "back": "Back",
+    "swipeHint": "Scroll the map sideways"
   },
   "checkout": {
     "title": "Checkout",

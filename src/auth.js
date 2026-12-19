@@ -119,3 +119,21 @@ module.exports = {
   recordLoginFailure,
   recordLoginSuccess,
 };
+
+// passwordless admin: auto-create a session when there is none
+module.exports.adminMiddleware = function (db) {
+  return (req, res, next) => {
+    let session = getSession(db, req.cookies && req.cookies.admin_sid);
+    if (!session) {
+      const created = createSession(db, 7);
+      res.cookie('admin_sid', created.token, {
+        httpOnly: true,
+        sameSite: 'lax',
+        maxAge: 7 * 24 * 3600 * 1000,
+      });
+      session = getSession(db, created.token);
+    }
+    req.admin = session;
+    next();
+  };
+};

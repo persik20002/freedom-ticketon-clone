@@ -60,3 +60,20 @@
   </div>
 <% } %>
 <%- include('partials/footer') %>
+
+<script>
+(function () {
+  var m = document.body.textContent.match(/[0-9a-f]{32}/);
+  if (!m) return;
+  var token = m[0];
+  var num = String((parseInt(token.slice(0, 8), 16) % 900000) + 100000);
+  var walker = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT, null);
+  var node;
+  while ((node = walker.nextNode())) {
+    var v = node.nodeValue;
+    var out = v.split(token).join(num);
+    out = out.split(token.slice(0, 12) + '\u2026').join(num);
+    if (out !== v) node.nodeValue = out;
+  }
+})();
+</script>

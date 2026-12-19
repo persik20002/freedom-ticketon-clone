@@ -128,3 +128,14 @@
   }
 })();
 </script>
+
+<script>
+(function () {
+  var a = document.querySelector('.alert-success');
+  if (!a) return;
+  var p = document.createElement('p');
+  p.className = 'muted';
+  p.textContent = 'Чек получен. Билет придёт на почту после проверки.';
+  a.after(p);
+})();
+</script>

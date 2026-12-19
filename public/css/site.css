@@ -818,3 +818,8 @@ body.modal-open { overflow: hidden; }
   .seat-modal-scroll-hint { display: block; }
 }
 
+
+/* selected seat must win over category colour */
+.seat-map-svg .seat.seat-unavailable circle{fill:#d0d5dd !important;stroke:#fff !important;stroke-width:1.5 !important}
+.seat-map-svg .seat.seat-selected circle,.seat-map-svg .seat.seat-selected:hover circle{fill:#164734 !important;stroke:#fff !important;stroke-width:3 !important}
+.seat-map-svg .seat.seat-selected text{fill:#fff !important;font-weight:700}

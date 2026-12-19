@@ -823,3 +823,11 @@ body.modal-open { overflow: hidden; }
 .seat-map-svg .seat.seat-unavailable circle{fill:#d0d5dd !important;stroke:#fff !important;stroke-width:1.5 !important}
 .seat-map-svg .seat.seat-selected circle,.seat-map-svg .seat.seat-selected:hover circle{fill:#164734 !important;stroke:#fff !important;stroke-width:3 !important}
 .seat-map-svg .seat.seat-selected text{fill:#fff !important;font-weight:700}
+
+/* mobile sticky buy bar */
+.buy-bar{position:fixed;left:0;right:0;bottom:0;z-index:1100;display:none;align-items:center;gap:12px;padding:10px 14px calc(10px + env(safe-area-inset-bottom));background:#fff;border-top:1px solid var(--line);box-shadow:0 -6px 20px rgba(16,24,40,.12);transform:translateY(120%);transition:transform .22s ease}
+body.buy-bar-on .buy-bar{transform:translateY(0)}
+.buy-bar-price{font-weight:800;font-size:16px;color:var(--ink)}
+.buy-bar-btn{margin-left:auto;background:var(--red);color:#fff;border:0;border-radius:10px;padding:12px 22px;font-weight:800;font-size:15px;cursor:pointer}
+body.modal-open .buy-bar{transform:translateY(120%)}
+@media (max-width:720px) {.buy-bar{display:flex}}

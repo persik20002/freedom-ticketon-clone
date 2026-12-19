@@ -61,3 +61,16 @@
   }
 })();
 </script>
+
+<script>
+(function () {
+  var head = document.querySelector('.ticket-head');
+  if (!head) return;
+  var b = document.createElement('button');
+  b.type = 'button';
+  b.className = 'btn btn-primary no-print';
+  b.textContent = 'Скачать PDF';
+  b.addEventListener('click', function () { window.print(); });
+  head.appendChild(b);
+})();
+</script>
